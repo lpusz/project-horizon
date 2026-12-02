@@ -29,4 +29,11 @@ describe('envSchema', () => {
       false,
     );
   });
+
+  it('keeps the session cookie Secure unless told otherwise', () => {
+    expect(envSchema.parse(valid).COOKIE_SECURE).toBe(true);
+    expect(
+      envSchema.parse({ ...valid, COOKIE_SECURE: 'false' }).COOKIE_SECURE,
+    ).toBe(false);
+  });
 });

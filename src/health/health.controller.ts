@@ -1,8 +1,11 @@
+import { Public } from '@nestjs/authentication';
 import { Controller, Get } from '@nestjs/common';
 import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
 import { SkipThrottle } from '@nestjs/throttler';
 import { DatabaseHealthIndicator } from './database.health.js';
 
+// Docker and the proxy probe these without credentials.
+@Public()
 @SkipThrottle()
 @Controller()
 export class HealthController {
