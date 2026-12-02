@@ -1,28 +1,34 @@
-# NestJS + PostgreSQL + Docker template for AI-assisted development
+# Project Horizon
 
-A fork of [nestjs/typescript-starter](https://github.com/nestjs/typescript-starter) set up for building backends with coding agents (Claude Code, Google Antigravity). It adds a database, config validation, health checks, security defaults, strict quality gates and agent rules, and removes paid services. Everything is MIT licensed and runs on your own machine or VPS.
+A lightweight, self-hosted personal CRM for tracking job applications. NestJS API, PostgreSQL and an Angular single-page app, run with Docker Compose on your own server and reached through an SSH tunnel, so nothing is exposed to the Internet. Built on a fork of [nestjs/typescript-starter](https://github.com/nestjs/typescript-starter) set up for coding agents (Claude Code, Google Antigravity). MIT licensed.
+
+Setup and hardening: [`docs/deployment.md`](../docs/deployment.md). Architecture: [`docs/architecture.md`](../docs/architecture.md). Decisions: [`docs/adr/`](../docs/adr).
 
 ## What you get
 
 - NestJS 12, TypeScript (ESM), npm, Vitest, oxlint, Prettier
 - PostgreSQL + Drizzle (`@nestjs/drizzle`), migrations as a separate release step
-- Zod validation, fail-fast env config, helmet, CORS allow-list, rate limiting, `/health` and `/ready`, OpenAPI (`openapi.json`)
-- Multi-stage Dockerfile (non-root) and `docker-compose.yml`
+- Zod validation, fail-fast env config, helmet, CORS allow-list, rate limiting, `/api/health` and `/api/ready`, OpenAPI (`openapi.json`)
+- Angular SPA in `web/` (Tailwind CSS + DaisyUI, Polish UI through Transloco) served by Nginx
+- Multi-stage Dockerfiles (non-root) and a loopback-only `docker-compose.yml` with Adminer for database access
 - One verification command, `npm run check`: format, lint, no suppression comments, typecheck, module boundaries (dependency-cruiser), dead code (knip), tests
-- CI: checks, e2e on real Postgres, gitleaks, Semgrep, `npm audit`, Trivy; Dependabot
+- CI: backend checks, frontend build and tests, gitleaks, Semgrep, `npm audit`, Trivy; Dependabot
 
 ## Quick start
 
 ```bash
-cp .env.example .env
-docker compose up -d db
-npm ci
-npm run start:dev        # http://localhost:3000, docs at /docs
-npm run check            # everything the CI checks, locally
-npm run test:e2e         # needs the db container
+cp .env.example .env       # set POSTGRES_PASSWORD (openssl rand -hex 32)
+docker compose up -d --build
 ```
 
-Full stack in containers: `docker compose up --build`.
+The app is then served on `127.0.0.1:8080` and Adminer on `127.0.0.1:8081` of the host; see [`docs/deployment.md`](../docs/deployment.md) for the SSH tunnel and the security checklist.
+
+Development checks:
+
+```bash
+npm ci && npm run check                                  # backend: everything CI checks
+cd web && npm ci && npm run build && npm test -- --watch=false   # frontend
+```
 
 ## Working with agents
 
@@ -36,9 +42,9 @@ Full stack in containers: `docker compose up --build`.
 
 Put personal overrides in `CLAUDE.local.md` and `.claude/settings.local.json` (both git-ignored). Architecture and decisions: [`docs/architecture.md`](../docs/architecture.md), [`docs/adr/`](../docs/adr).
 
-## Using it as a template for a new project
+## Adding features
 
-Create a repository from it (or copy it), rename `name` in `package.json`, delete the sample `AppController`/`AppService`, and add features under `src/<feature>/`.
+Add backend features under `src/<feature>/` and frontend views under `web/src/app/features/<feature>/`. Rules for agents and contributors are in `.agents/rules/project.md`.
 
 ## Staying in sync with upstream
 
