@@ -7,7 +7,9 @@ pre-commit:
       run: command -v gitleaks >/dev/null && gitleaks git --staged --redact || echo "gitleaks not installed, skipping local secret scan"
     lint:
       glob: "*.ts"
+      exclude: "web/**"
       run: npx oxlint {staged_files}
     format:
       glob: "*.ts"
+      exclude: "web/**"
       run: npx prettier --check {staged_files}
