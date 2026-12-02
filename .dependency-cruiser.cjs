@@ -25,12 +25,6 @@ module.exports = {
       to: { path: '^src/(?!\\1/)[^/]+/.*\\.schema\\.ts$' },
     },
     {
-      name: 'no-src-to-test',
-      severity: 'error',
-      from: { path: '^src' },
-      to: { path: '^test' },
-    },
-    {
       name: 'no-prod-to-dev-dependency',
       severity: 'error',
       from: { path: '^src', pathNot: '\\.spec\\.ts$' },

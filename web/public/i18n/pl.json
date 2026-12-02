@@ -1,0 +1,19 @@
+{
+  "common": {
+    "appName": "Project Horizon"
+  },
+  "status": {
+    "subtitle": "Stan komponentów systemu",
+    "components": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "database": "Baza danych"
+    },
+    "state": {
+      "checking": "Sprawdzanie...",
+      "ok": "Działa",
+      "error": "Błąd połączenia"
+    },
+    "refresh": "Odśwież status"
+  }
+}

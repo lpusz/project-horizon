@@ -34,3 +34,8 @@
 /coverage
 .claude/settings.local.json
 CLAUDE.local.md
+
+# web (Angular)
+/web/node_modules
+/web/dist
+/web/.angular

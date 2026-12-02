@@ -17,16 +17,15 @@ NestJS 12, TypeScript (ESM), npm, PostgreSQL via `@nestjs/drizzle` (Drizzle v1),
 | Dev server | `npm run start:dev` |
 | New migration after a schema change | `npm run db:generate -- --name=<what_changed>` |
 | Apply migrations | `npm run db:migrate` |
-| e2e tests (need the database) | `npm run test:e2e` |
 | Regenerate the API contract | `npm run openapi` (commit `openapi.json`) |
 
 `npm run check` = prettier, oxlint, no-disable grep, `tsc`, dependency-cruiser, knip, unit tests. Fix what it reports; do not weaken the tooling to make it pass.
 
 ## Layout
 
-- One folder per feature: `src/<feature>/<feature>.{module,controller,service,repository,schema}.ts`, Zod request/response schemas in `<feature>.schemas.ts`, tests beside the code as `*.spec.ts`. e2e tests live in `test/`.
+- One folder per feature: `src/<feature>/<feature>.{module,controller,service,repository,schema}.ts`, Zod request/response schemas in `<feature>.schemas.ts`, tests beside the code as `*.spec.ts`.
 - `*.schema.ts` means Drizzle tables only (drizzle-kit globs `src/**/*.schema.ts`). Name anything else differently.
-- Infrastructure: `src/config` (env validation), `src/database`, `src/health`, `src/rate-limit`, `src/app.setup.ts` (`configureApp`, shared by `main.ts` and e2e tests). No `SharedModule`; `src/common/` only for code that is truly cross-cutting.
+- Infrastructure: `src/config` (env validation), `src/database`, `src/health`, `src/rate-limit`, `src/app.setup.ts` (`configureApp`, shared by `main.ts` and `openapi.ts`). No `SharedModule`; `src/common/` only for code that is truly cross-cutting.
 - A feature uses another feature only through that module's exported service. Never import another feature's repository, and never import its tables outside a `*.schema.ts` (foreign keys). `npm run lint:deps` enforces this.
 - Register new modules in `AppModule`; keep `RateLimitModule` last in `imports`.
 
@@ -53,7 +52,7 @@ NestJS 12, TypeScript (ESM), npm, PostgreSQL via `@nestjs/drizzle` (Drizzle v1),
 ## Tests
 
 - Cover the behaviour you change. Always include the refusal paths (400, 401, 403, 404, 409), not just the happy path.
-- Endpoint tests run against the real PostgreSQL from compose, not a mock.
+- No e2e suite in the MVP (ADR 0006): controller tests use `Test.createTestingModule` with real Nest wiring and faked I/O.
 
 ## Workflow
 

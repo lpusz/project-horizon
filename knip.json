@@ -4,9 +4,13 @@
     "src/main.ts",
     "src/openapi.ts",
     "src/database/migrate.ts",
-    "src/**/*.spec.ts",
-    "test/**/*.e2e-spec.ts"
+    "src/**/*.spec.ts"
   ],
-  "project": ["src/**/*.ts", "test/**/*.ts"],
-  "ignoreDependencies": ["@types/express", "source-map-support"]
+  "project": [
+    "src/**/*.ts"
+  ],
+  "ignoreDependencies": [
+    "@types/express",
+    "source-map-support"
+  ]
 }

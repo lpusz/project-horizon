@@ -1,14 +1,15 @@
-# Local dev: `docker compose up -d db`, then `npm run start:dev` on the host.
-# Full stack: `docker compose up --build`.
+# Self-hosted stack: `cp .env.example .env`, set POSTGRES_PASSWORD, `docker compose up -d --build`.
+# Only `web` and `adminer` publish ports, and only on the loopback interface; reach them through
+# an SSH tunnel (see docs/deployment.md). `db`, `migrate` and `app` are internal to horizon_net.
+name: horizon
+
 services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-app}
-    ports:
-      - '127.0.0.1:5432:5432'
+      POSTGRES_USER: ${POSTGRES_USER:-horizon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-horizon}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -16,16 +17,21 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    networks: [horizon_net]
+    mem_limit: 512m
+    restart: unless-stopped
 
   # One-shot release step: apply migrations once, not from every app instance.
   migrate:
     build: .
     command: ['node', 'dist/database/migrate.js']
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-app}
+      DATABASE_URL: postgres://${POSTGRES_USER:-horizon}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@db:5432/${POSTGRES_DB:-horizon}
     depends_on:
       db:
         condition: service_healthy
+    networks: [horizon_net]
+    mem_limit: 256m
     restart: 'no'
 
   app:
@@ -33,13 +39,42 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-app}
-      CORS_ORIGINS: ${CORS_ORIGINS:-}
-    ports:
-      - '3000:3000'
+      DATABASE_URL: postgres://${POSTGRES_USER:-horizon}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@db:5432/${POSTGRES_DB:-horizon}
+      # Same origin through the web proxy, so no cross-origin access is needed.
+      CORS_ORIGINS: ''
     depends_on:
       migrate:
         condition: service_completed_successfully
+    networks: [horizon_net]
+    mem_limit: 384m
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    ports:
+      - '127.0.0.1:${APP_PORT:-8080}:8080'
+    depends_on:
+      app:
+        condition: service_healthy
+    networks: [horizon_net]
+    mem_limit: 64m
+    restart: unless-stopped
+
+  adminer:
+    image: adminer:6.3.1
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - '127.0.0.1:${ADMINER_PORT:-8081}:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [horizon_net]
+    mem_limit: 128m
+    restart: unless-stopped
+
+networks:
+  horizon_net:
 
 volumes:
   pgdata:

@@ -8,12 +8,13 @@ Modular monolith: one NestJS app, code split by feature (vertical slices), one P
 | --- | --- |
 | `src/config` | Zod schema for environment variables; the app fails at boot when it is invalid |
 | `src/database` | Drizzle connection (`DatabaseModule`), `migrate.ts` release step |
-| `src/health` | `GET /health` (liveness), `GET /ready` (database check) |
+| `src/health` | `GET /api/health` (liveness), `GET /api/ready` (database check) |
 | `src/rate-limit` | Global throttler guard, configured from env |
-| `src/app.setup.ts` | `configureApp`: helmet, CORS, validation pipe, shutdown hooks; Swagger helpers |
+| `src/app.setup.ts` | `configureApp`: `/api` global prefix, helmet, CORS, validation pipe, shutdown hooks; Swagger helpers |
+| `web/` | Angular SPA (standalone, signals, Tailwind + DaisyUI, Transloco i18n); its own `package.json`, excluded from root tooling (ADR 0007) |
 | `src/<feature>/` | Business features: module, controller, service, repository, schema, Zod schemas, tests |
 
-`AppController` / `AppService` are upstream samples; delete them when the first real feature lands.
+All API routes live under the `/api` prefix.
 
 ## Dependency rules (enforced by `npm run lint:deps`)
 
@@ -33,4 +34,14 @@ Modular monolith: one NestJS app, code split by feature (vertical slices), one P
 
 Request -> helmet/CORS -> throttler guard -> (authentication guard, once added) -> validation pipe -> controller -> service -> repository -> PostgreSQL.
 
-Decisions and their reasons: `docs/adr/`.
+## Runtime topology
+
+| Service | Published port | Reachable from |
+| --- | --- | --- |
+| `web` (Nginx, SPA + proxy of `/api/`) | `127.0.0.1:8080` | SSH tunnel only |
+| `adminer` | `127.0.0.1:8081` | SSH tunnel only |
+| `app` (NestJS, port 3000) | none | `web` over `horizon_net` |
+| `db` (PostgreSQL 17) | none | `app`, `migrate`, `adminer` over `horizon_net` |
+| `migrate` (one-shot) | none | runs before `app`, then exits |
+
+Setup and hardening: [`deployment.md`](deployment.md). Decisions and their reasons: `docs/adr/`.

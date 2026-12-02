@@ -1,0 +1,56 @@
+<main class="bg-base-200 flex min-h-screen items-center justify-center p-4" *transloco="let t">
+  <section class="bg-base-100 border-base-300 w-full max-w-[380px] rounded-lg border p-8 shadow-xs">
+    <h1 class="text-2xl font-semibold tracking-tight">{{ t('common.appName') }}</h1>
+    <p class="text-base-content/65 mt-1 text-sm">{{ t('status.subtitle') }}</p>
+
+    <ul class="mt-6 flex flex-col gap-3" aria-live="polite">
+      <li class="flex items-center justify-between" data-testid="frontend">
+        <span>{{ t('status.components.frontend') }}</span>
+        <span class="badge badge-soft badge-success">{{ t('status.state.ok') }}</span>
+      </li>
+      <li class="flex items-center justify-between" data-testid="backend">
+        <span>{{ t('status.components.backend') }}</span>
+        @switch (status.backend()) {
+          @case ('checking') {
+            <span class="text-base-content/65 flex items-center gap-2">
+              <span class="loading loading-spinner loading-xs"></span>
+              {{ t('status.state.checking') }}
+            </span>
+          }
+          @case ('ok') {
+            <span class="badge badge-soft badge-success">{{ t('status.state.ok') }}</span>
+          }
+          @default {
+            <span class="badge badge-soft badge-error">{{ t('status.state.error') }}</span>
+          }
+        }
+      </li>
+      <li class="flex items-center justify-between" data-testid="database">
+        <span>{{ t('status.components.database') }}</span>
+        @switch (status.database()) {
+          @case ('checking') {
+            <span class="text-base-content/65 flex items-center gap-2">
+              <span class="loading loading-spinner loading-xs"></span>
+              {{ t('status.state.checking') }}
+            </span>
+          }
+          @case ('ok') {
+            <span class="badge badge-soft badge-success">{{ t('status.state.ok') }}</span>
+          }
+          @default {
+            <span class="badge badge-soft badge-error">{{ t('status.state.error') }}</span>
+          }
+        }
+      </li>
+    </ul>
+
+    <button
+      type="button"
+      class="btn btn-secondary border-base-300 mt-6 w-full font-medium"
+      [disabled]="status.isChecking()"
+      (click)="status.refresh()"
+    >
+      {{ t('status.refresh') }}
+    </button>
+  </section>
+</main>
