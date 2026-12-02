@@ -11,6 +11,8 @@ Changes are additive: new files wherever possible, a short list of touched upstr
 
 Upstream files we modify: `package.json`, `package-lock.json`, `.gitignore` (appended block), `.oxlintrc.json`, `tsconfig.json` (`noUncheckedIndexedAccess`), `src/main.ts`, `src/app.module.ts`, `AGENTS.md` (NestJS Observe section removed, one pointer line added), `vitest.config.e2e.ts`, `test/app.e2e-spec.ts`.
 
+Added in the Project Horizon setup (task 000, ADRs 0006-0008). Modified: `src/app.setup.ts` (`/api` prefix), `src/openapi.ts`, `Dockerfile` (healthcheck path), `docker-compose.yml`, `.env.example`, `knip.json`, `.dependency-cruiser.cjs`, `vitest.config.ts`, `lefthook.yml`, `.dockerignore`, `.github/workflows/ci.yml`, `.github/dependabot.yml`, `openapi.json`, `docs/architecture.md`, `.github/README.md`, `.agents/rules/project.md`. Deleted: `src/app.controller.ts`, `src/app.controller.spec.ts`, `src/app.service.ts`, `test/`, `vitest.config.e2e.ts` (so `test/app.e2e-spec.ts` and `vitest.config.e2e.ts` above no longer exist). Added: `web/`.
+
 Sync: `git remote add upstream https://github.com/nestjs/typescript-starter.git`, then `git fetch upstream && git merge upstream/master` on a branch. Merge, do not rebase the public branch. Expect conflicts only in the files listed above.
 
 ## Consequences
