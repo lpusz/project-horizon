@@ -1,0 +1,13 @@
+# Install hooks: `npx lefthook install` (runs automatically via `npm install`).
+pre-commit:
+  parallel: true
+  commands:
+    secrets:
+      # gitleaks is an external binary; skip with a notice when it is missing (CI scans anyway).
+      run: command -v gitleaks >/dev/null && gitleaks git --staged --redact || echo "gitleaks not installed, skipping local secret scan"
+    lint:
+      glob: "*.ts"
+      run: npx oxlint {staged_files}
+    format:
+      glob: "*.ts"
+      run: npx prettier --check {staged_files}
