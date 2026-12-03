@@ -1,0 +1,62 @@
+<div *transloco="let t" class="flex flex-wrap items-center justify-between gap-3 py-3">
+  <label class="input w-full max-w-sm">
+    <svg class="text-base-content/45 size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <circle cx="9" cy="9" r="5.5" />
+      <path d="M13.5 13.5 17 17" stroke-linecap="round" />
+    </svg>
+    <input
+      type="search"
+      [value]="query()"
+      [placeholder]="t('applications.toolbar.searchPlaceholder')"
+      [attr.aria-label]="t('applications.toolbar.searchLabel')"
+      (input)="onQueryInput($event)"
+    />
+    @if (query()) {
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs btn-square"
+        [attr.aria-label]="t('applications.toolbar.clearSearch')"
+        (click)="cleared.emit()"
+      >
+        <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round" />
+        </svg>
+      </button>
+    }
+  </label>
+
+  <div class="flex items-center gap-2">
+    <div class="join">
+      <select
+        class="select select-sm join-item"
+        [attr.aria-label]="t('applications.toolbar.sortLabel')"
+        (change)="onSortChange($event)"
+      >
+        @for (field of sortFields; track field) {
+          <option [value]="field" [selected]="field === sortField()">{{ t('applications.sort.' + field) }}</option>
+        }
+      </select>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline border-base-300 join-item"
+        [attr.aria-label]="t('applications.toolbar.orderToggle')"
+        [title]="sortOrder() === 'asc' ? t('applications.toolbar.orderAsc') : t('applications.toolbar.orderDesc')"
+        (click)="orderToggled.emit()"
+      >
+        <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          @if (sortOrder() === 'asc') {
+            <path d="M10 16V4m0 0L5 9m5-5 5 5" stroke-linecap="round" stroke-linejoin="round" />
+          } @else {
+            <path d="M10 4v12m0 0 5-5m-5 5-5-5" stroke-linecap="round" stroke-linejoin="round" />
+          }
+        </svg>
+        <span class="text-xs">
+          {{ sortOrder() === 'asc' ? t('applications.toolbar.orderAsc') : t('applications.toolbar.orderDesc') }}
+        </span>
+      </button>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm font-medium" (click)="addClicked.emit()">
+      {{ t('applications.toolbar.add') }}
+    </button>
+  </div>
+</div>

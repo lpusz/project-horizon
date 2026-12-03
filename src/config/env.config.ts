@@ -20,6 +20,8 @@ export const envSchema = z.object({
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
   // The session cookie is Secure by default; turn it off only for plain HTTP, e.g. through an SSH tunnel.
   COOKIE_SECURE: z.stringbool().default(true),
+  // Where application attachments are stored; a persistent volume in production.
+  UPLOADS_DIR: z.string().min(1).default('./tmp/uploads'),
   // Unset: Swagger UI is served outside production only.
   SWAGGER_ENABLED: z.stringbool().optional(),
 });

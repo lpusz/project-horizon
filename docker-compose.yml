@@ -44,6 +44,9 @@ services:
       CORS_ORIGINS: ''
       # The app is reached over plain HTTP through the SSH tunnel; set true when it sits behind HTTPS.
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      UPLOADS_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -80,3 +83,4 @@ networks:
 
 volumes:
   pgdata:
+  uploads:

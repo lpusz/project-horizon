@@ -12,6 +12,16 @@ describe('envSchema', () => {
     });
   });
 
+  it('stores uploads under ./tmp/uploads unless told otherwise', () => {
+    expect(envSchema.parse(valid).UPLOADS_DIR).toBe('./tmp/uploads');
+    expect(
+      envSchema.parse({ ...valid, UPLOADS_DIR: '/data/uploads' }).UPLOADS_DIR,
+    ).toBe('/data/uploads');
+    expect(envSchema.safeParse({ ...valid, UPLOADS_DIR: '' }).success).toBe(
+      false,
+    );
+  });
+
   it('splits CORS_ORIGINS into a trimmed list', () => {
     const env = envSchema.parse({
       ...valid,

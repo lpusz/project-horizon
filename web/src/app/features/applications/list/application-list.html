@@ -1,0 +1,39 @@
+<ul *transloco="let t" class="border-base-300 border-t">
+  @for (row of rows(); track row.item.id) {
+    <li
+      class="border-base-300 hover:bg-base-200/70 flex cursor-pointer flex-wrap items-center gap-x-6 gap-y-2 border-b px-3 py-3"
+      (click)="opened.emit(row.item.id)"
+    >
+      <button type="button" class="min-w-0 flex-1 basis-56 text-left">
+        <span class="block truncate text-[15px] font-medium">{{ row.item.position }}</span>
+        <span class="text-base-content/65 block truncate text-sm">{{ row.item.company }}</span>
+      </button>
+
+      <app-engagement-badge [engagement]="row.item.engagement" />
+
+      <span class="text-base-content/65 w-40 text-sm">
+        <span class="font-mono tabular-nums">{{ row.date }}</span>
+        <span class="text-base-content/45 block text-xs">{{ t('applications.days.' + row.relative.key, { count: row.relative.count }) }}</span>
+      </span>
+
+      <span class="w-32"><app-status-badge [status]="row.item.status" /></span>
+
+      <span class="flex items-center gap-1">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm font-medium"
+          (click)="$event.stopPropagation(); edited.emit(row.item.id)"
+        >
+          {{ t('common.edit') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm text-error font-medium"
+          (click)="$event.stopPropagation(); removed.emit(row.item)"
+        >
+          {{ t('common.delete') }}
+        </button>
+      </span>
+    </li>
+  }
+</ul>

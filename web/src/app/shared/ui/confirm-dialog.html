@@ -1,0 +1,41 @@
+<div
+  *transloco="let t"
+  class="modal modal-open"
+  role="alertdialog"
+  aria-modal="true"
+  aria-labelledby="confirm-dialog-title"
+  aria-describedby="confirm-dialog-message"
+  (keydown.escape)="$event.stopPropagation(); cancelled.emit()"
+>
+  <div class="modal-box border-base-300 rounded-lg border shadow-xs">
+    <h2 id="confirm-dialog-title" class="text-lg font-semibold tracking-tight">{{ title() }}</h2>
+    <p id="confirm-dialog-message" class="text-base-content/65 mt-2 text-sm">{{ message() }}</p>
+    @if (error()) {
+      <div role="alert" aria-live="polite" class="alert alert-error alert-soft mt-3 text-sm">{{ error() }}</div>
+    }
+    <div class="modal-action">
+      <button
+        #cancelButton
+        type="button"
+        class="btn btn-outline border-base-300 btn-sm font-medium"
+        (click)="cancelled.emit()"
+      >
+        {{ cancelLabel() || t('common.cancel') }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm font-medium"
+        [class.btn-error]="danger()"
+        [class.btn-primary]="!danger()"
+        [disabled]="busy()"
+        (click)="confirmed.emit()"
+      >
+        @if (busy()) {
+          <span class="loading loading-spinner loading-xs"></span>
+        }
+        {{ confirmLabel() }}
+      </button>
+    </div>
+  </div>
+  <div class="modal-backdrop" aria-hidden="true" (click)="cancelled.emit()"></div>
+</div>
