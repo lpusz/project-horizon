@@ -14,8 +14,16 @@
   },
   "status": {
     "subtitle": "Stan komponentów systemu",
-    "components": { "frontend": "Frontend", "backend": "Backend", "database": "Baza danych" },
-    "state": { "checking": "Sprawdzanie...", "ok": "Działa", "error": "Błąd połączenia" },
+    "components": {
+      "frontend": "Frontend",
+      "backend": "Backend",
+      "database": "Baza danych"
+    },
+    "state": {
+      "checking": "Sprawdzanie...",
+      "ok": "Działa",
+      "error": "Błąd połączenia"
+    },
     "refresh": "Odśwież status"
   },
   "auth": {
@@ -33,7 +41,10 @@
     }
   },
   "applications": {
-    "views": { "label": "Widoki", "list": "Lista" },
+    "views": {
+      "label": "Widoki",
+      "list": "Lista"
+    },
     "toolbar": {
       "searchLabel": "Szukaj aplikacji",
       "searchPlaceholder": "Szukaj po firmie lub stanowisku...",
@@ -59,10 +70,24 @@
       "rejected": "Odrzucono",
       "closed": "Zamknięty"
     },
-    "engagement": { "low": "Niskie", "medium": "Średnie", "high": "Wysokie" },
-    "category": { "employee": "Pracownik", "manager": "Manager" },
-    "employmentType": { "uop": "UoP", "b2b": "B2B" },
-    "workMode": { "onsite": "On-site", "hybrid": "Hybrid", "remote": "Remote" },
+    "engagement": {
+      "low": "Niskie",
+      "medium": "Średnie",
+      "high": "Wysokie"
+    },
+    "category": {
+      "employee": "Pracownik",
+      "manager": "Manager"
+    },
+    "employmentType": {
+      "uop": "UoP",
+      "b2b": "B2B"
+    },
+    "workMode": {
+      "onsite": "On-site",
+      "hybrid": "Hybrid",
+      "remote": "Remote"
+    },
     "days": {
       "today": "dzisiaj",
       "yesterday": "wczoraj",
@@ -138,7 +163,8 @@
       "empty": "Brak wpisów w historii.",
       "deleteTitle": "Usunąć wpis?",
       "deleteMessage": "Wpis z historii zostanie trwale usunięty.",
-      "error": "Nie udało się zapisać wpisu."
+      "error": "Nie udało się zapisać wpisu.",
+      "datePlaceholder": "Data zdarzenia"
     },
     "attachments": {
       "title": "Załączniki i materiały",
@@ -155,7 +181,10 @@
       "fileTooLarge": "Plik jest za duży. Maksymalny rozmiar to 10 MB.",
       "fileTypeNotAllowed": "Ten typ pliku nie jest dozwolony. Dodaj PDF, obraz, DOCX lub ODT.",
       "error": "Nie udało się zapisać załącznika.",
-      "invalidLink": "Podaj nazwę i poprawny adres http(s)."
+      "invalidLink": "Podaj nazwę i poprawny adres http(s).",
+      "deleteTitle": "Usunąć załącznik?",
+      "deleteFileMessage": "Plik „{{name}}” zostanie trwale usunięty.",
+      "deleteLinkMessage": "Link „{{name}}” zostanie usunięty."
     },
     "delete": {
       "title": "Usunąć aplikację?",

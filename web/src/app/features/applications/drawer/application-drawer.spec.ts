@@ -109,10 +109,10 @@ describe('ApplicationDrawer', () => {
     await fixture.whenStable();
     button('Edytuj').click();
     await fixture.whenStable();
-    expect(host.querySelector('form')).not.toBeNull();
+    expect(host.querySelector('#company')).not.toBeNull();
     button('Anuluj').click();
     await fixture.whenStable();
-    expect(host.querySelector('form')).toBeNull();
+    expect(host.querySelector('#company')).toBeNull();
     expect(store.mode()).toBe('view');
   });
 

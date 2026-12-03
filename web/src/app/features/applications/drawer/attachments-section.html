@@ -1,0 +1,95 @@
+<section *transloco="let t" class="mt-6">
+  <h3 class="mb-2 text-[15px] font-medium">{{ t('applications.attachments.title') }}</h3>
+
+  @if (error(); as key) {
+    <div role="alert" aria-live="polite" class="alert alert-error alert-soft mb-3 text-sm">{{ t('applications.attachments.' + key) }}</div>
+  }
+
+  <div class="space-y-4">
+    <div>
+      <div class="mb-1 flex items-center justify-between">
+        <h4 class="text-base-content/65 text-xs font-medium">{{ t('applications.attachments.files') }}</h4>
+        <button type="button" class="btn btn-outline btn-xs border-base-300 font-medium" [disabled]="busy()" (click)="pickFile()">
+          @if (busy()) { <span class="loading loading-spinner loading-xs"></span> }
+          {{ t('applications.attachments.addFile') }}
+        </button>
+        <input #picker type="file" class="hidden" tabindex="-1" aria-hidden="true" [accept]="accepted" (change)="onFileChosen($event)" />
+      </div>
+      <ul class="border-base-300 divide-base-300 divide-y rounded-lg border">
+        @for (file of files(); track file.id) {
+          <li class="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+            <span class="min-w-0">
+              <span class="block truncate font-medium">{{ file.fileName }}</span>
+              <span class="text-base-content/65 text-xs tabular-nums">{{ formatFileSize(file.sizeBytes) }} · {{ added(file) }}</span>
+            </span>
+            <span class="flex shrink-0 gap-1">
+              <a class="btn btn-ghost btn-xs font-medium" [href]="store.fileUrl(file.id)" [attr.download]="file.fileName">{{ t('applications.attachments.download') }}</a>
+              <button type="button" class="btn btn-ghost btn-xs text-error font-medium" (click)="askRemove({ kind: 'file', id: file.id, name: file.fileName })">{{ t('common.delete') }}</button>
+            </span>
+          </li>
+        } @empty {
+          <li class="text-base-content/45 px-3 py-2 text-sm">{{ t('applications.attachments.emptyFiles') }}</li>
+        }
+      </ul>
+    </div>
+
+    <div>
+      <div class="mb-1 flex items-center justify-between">
+        <h4 class="text-base-content/65 text-xs font-medium">{{ t('applications.attachments.links') }}</h4>
+        <button type="button" class="btn btn-outline btn-xs border-base-300 font-medium" (click)="startAddLink()">{{ t('applications.attachments.addLink') }}</button>
+      </div>
+
+      @if (addingLink()) {
+        <form class="border-base-300 mb-2 space-y-2 rounded-lg border p-3" (ngSubmit)="saveLink()">
+          <ng-container *ngTemplateOutlet="linkFields" />
+        </form>
+      }
+
+      <ul class="border-base-300 divide-base-300 divide-y rounded-lg border">
+        @for (link of links(); track link.id) {
+          <li class="px-3 py-2 text-sm">
+            @if (editingLinkId() === link.id) {
+              <form class="space-y-2" (ngSubmit)="saveLink()">
+                <ng-container *ngTemplateOutlet="linkFields" />
+              </form>
+            } @else {
+              <div class="flex items-center justify-between gap-3">
+                <a class="text-accent min-w-0 truncate underline" [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
+                <span class="flex shrink-0 gap-1">
+                  <button type="button" class="btn btn-ghost btn-xs font-medium" (click)="startEditLink(link)">{{ t('common.edit') }}</button>
+                  <button type="button" class="btn btn-ghost btn-xs text-error font-medium" (click)="askRemove({ kind: 'link', id: link.id, name: link.label })">{{ t('common.delete') }}</button>
+                </span>
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="text-base-content/45 px-3 py-2 text-sm">{{ t('applications.attachments.emptyLinks') }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <ng-template #linkFields>
+    <label class="sr-only" for="link-label">{{ t('applications.attachments.linkLabel') }}</label>
+    <input id="link-label" name="label" type="text" class="input input-sm w-full" [placeholder]="t('applications.attachments.linkLabel')" [ngModel]="linkLabel()" (ngModelChange)="linkLabel.set($event)" />
+    <label class="sr-only" for="link-url">{{ t('applications.attachments.linkUrl') }}</label>
+    <input id="link-url" name="url" type="text" inputmode="url" class="input input-sm w-full" placeholder="https://..." [ngModel]="linkUrl()" (ngModelChange)="linkUrl.set($event)" />
+    <div class="flex justify-end gap-2">
+      <button type="button" class="btn btn-outline btn-sm border-base-300 font-medium" (click)="cancelLink()">{{ t('common.cancel') }}</button>
+      <button type="submit" class="btn btn-primary btn-sm font-medium" [disabled]="busy()">{{ t('common.save') }}</button>
+    </div>
+  </ng-template>
+
+  @if (removal(); as target) {
+    <app-confirm-dialog
+      [title]="t('applications.attachments.deleteTitle')"
+      [message]="t(target.kind === 'file' ? 'applications.attachments.deleteFileMessage' : 'applications.attachments.deleteLinkMessage', { name: target.name })"
+      [confirmLabel]="t('common.delete')"
+      [danger]="true"
+      [busy]="busy()"
+      [error]="error() ? t('applications.attachments.error') : ''"
+      (confirmed)="confirmRemove()"
+      (cancelled)="removal.set(null)"
+    />
+  }
+</section>

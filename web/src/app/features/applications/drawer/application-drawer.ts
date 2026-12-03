@@ -12,13 +12,22 @@ import { ApplicationDrawerStore } from '../data/application-drawer.store';
 import { ApplicationInput } from '../data/applications.types';
 import { ApplicationDetailsView } from './application-details';
 import { ApplicationForm } from './application-form';
+import { AttachmentsSection } from './attachments-section';
+import { HistorySection } from './history-section';
 
 type PendingDiscard = 'close' | 'cancel';
 
 // Slides in from the right. The page owns the delete dialog, so the drawer only asks for it.
 @Component({
   selector: 'app-application-drawer',
-  imports: [TranslocoDirective, ApplicationDetailsView, ApplicationForm, ConfirmDialog],
+  imports: [
+    TranslocoDirective,
+    ApplicationDetailsView,
+    ApplicationForm,
+    AttachmentsSection,
+    ConfirmDialog,
+    HistorySection,
+  ],
   host: { '(document:keydown.escape)': 'requestClose()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './application-drawer.html',

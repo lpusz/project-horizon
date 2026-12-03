@@ -1,0 +1,79 @@
+<section *transloco="let t" class="mt-6">
+  <h3 class="mb-2 text-[15px] font-medium">{{ t('applications.history.title') }}</h3>
+
+  <form class="border-base-300 space-y-2 rounded-lg border p-3" (ngSubmit)="add()">
+    <div class="flex flex-wrap items-center gap-2">
+      <label for="history-date" class="sr-only">{{ t('applications.history.date') }}</label>
+      <input
+        id="history-date"
+        name="date"
+        type="date"
+        class="input input-sm w-auto tabular-nums"
+        [ngModel]="draftDate()"
+        (ngModelChange)="draftDate.set($event)"
+      />
+    </div>
+    <label for="history-content" class="sr-only">{{ t('applications.history.content') }}</label>
+    <textarea
+      id="history-content"
+      name="content"
+      rows="3"
+      class="textarea w-full"
+      [placeholder]="t('applications.history.content')"
+      [ngModel]="draftContent()"
+      (ngModelChange)="draftContent.set($event)"
+    ></textarea>
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-base-content/45 text-xs">{{ t('applications.form.markdownHint') }}</span>
+      <button type="submit" class="btn btn-primary btn-sm font-medium" [disabled]="busy() || !draftContent().trim()">
+        @if (busy()) { <span class="loading loading-spinner loading-xs"></span> }
+        {{ t('applications.history.add') }}
+      </button>
+    </div>
+  </form>
+
+  @if (failed()) {
+    <div role="alert" aria-live="polite" class="alert alert-error alert-soft mt-3 text-sm">{{ t('applications.history.error') }}</div>
+  }
+
+  <ul class="mt-3 space-y-4">
+    @for (entry of entries(); track entry.id) {
+      <li class="border-base-300 border-l-2 pl-3">
+        @if (editingId() === entry.id) {
+          <div class="space-y-2">
+            <input type="date" class="input input-sm w-auto tabular-nums" [attr.aria-label]="t('applications.history.date')" [ngModel]="editDate()" (ngModelChange)="editDate.set($event)" />
+            <textarea rows="3" class="textarea w-full" [attr.aria-label]="t('applications.history.content')" [ngModel]="editContent()" (ngModelChange)="editContent.set($event)"></textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" class="btn btn-outline btn-sm border-base-300 font-medium" (click)="editingId.set(null)">{{ t('common.cancel') }}</button>
+              <button type="button" class="btn btn-primary btn-sm font-medium" [disabled]="busy() || !editContent().trim()" (click)="saveEdit()">{{ t('common.save') }}</button>
+            </div>
+          </div>
+        } @else {
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-base-content/65 font-mono text-xs tabular-nums">{{ formatDate(entry.occurredOn) }}</span>
+            <span class="flex gap-1">
+              <button type="button" class="btn btn-ghost btn-xs font-medium" (click)="startEdit(entry)">{{ t('common.edit') }}</button>
+              <button type="button" class="btn btn-ghost btn-xs text-error font-medium" (click)="deletingId.set(entry.id)">{{ t('common.delete') }}</button>
+            </span>
+          </div>
+          <app-markdown-view [source]="entry.content" />
+        }
+      </li>
+    } @empty {
+      <li class="text-base-content/45 text-sm">{{ t('applications.history.empty') }}</li>
+    }
+  </ul>
+
+  @if (deletingId()) {
+    <app-confirm-dialog
+      [title]="t('applications.history.deleteTitle')"
+      [message]="t('applications.history.deleteMessage')"
+      [confirmLabel]="t('common.delete')"
+      [danger]="true"
+      [busy]="busy()"
+      [error]="failed() ? t('applications.history.error') : ''"
+      (confirmed)="confirmDelete()"
+      (cancelled)="deletingId.set(null)"
+    />
+  }
+</section>

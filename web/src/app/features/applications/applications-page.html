@@ -73,7 +73,10 @@
     }
   </main>
 
-  <app-application-drawer (deleteRequested)="askDelete($event)" />
+  <!-- Loaded on first open, so the drawer and the Markdown renderer stay out of the initial bundle. -->
+  @defer (when drawer.isOpen()) {
+    <app-application-drawer (deleteRequested)="askDelete($event)" />
+  }
 
   @if (deleteTarget(); as target) {
     <app-confirm-dialog

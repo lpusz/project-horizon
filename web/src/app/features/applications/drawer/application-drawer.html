@@ -32,7 +32,12 @@
                 (edited)="store.startEdit()"
                 (removed)="deleteRequested.emit({ id: details.id, company: details.company, position: details.position })"
                 (closed)="store.close()"
-              />
+              >
+                <div afterProperties>
+                  <app-history-section [entries]="details.history" />
+                  <app-attachments-section [files]="details.files" [links]="details.links" />
+                </div>
+              </app-application-details>
             } @else if (store.mode() === 'edit' || store.mode() === 'create') {
               <app-application-form
                 [initial]="store.details()"
