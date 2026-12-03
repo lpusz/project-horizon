@@ -3,6 +3,7 @@
     "appName": "Project Horizon",
     "brand": "Horizon",
     "logout": "Wyloguj",
+    "signedInAs": "Zalogowano jako {{username}}",
     "cancel": "Anuluj",
     "save": "Zapisz",
     "delete": "Usuń",

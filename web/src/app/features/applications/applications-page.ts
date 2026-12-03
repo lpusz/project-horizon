@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   signal,
@@ -34,6 +35,7 @@ export class ApplicationsPage {
   protected readonly store = inject(ApplicationsStore);
   protected readonly drawer = inject(ApplicationDrawerStore);
 
+  protected readonly username = computed(() => this.auth.user()?.username ?? '');
   protected readonly skeletonRows = [1, 2, 3, 4, 5];
   protected readonly deleteTarget = signal<DeleteTarget | null>(null);
   protected readonly deleting = signal(false);

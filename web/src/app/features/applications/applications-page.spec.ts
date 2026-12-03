@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -19,7 +20,8 @@ const row = (id: string, company: string, position: string): ApplicationSummary 
 });
 
 describe('ApplicationsPage', () => {
-  const auth = { logout: vi.fn() };
+  const user = signal<{ username: string } | null>({ username: 'alice' });
+  const auth = { logout: vi.fn(), user };
   const api = { list: vi.fn(), remove: vi.fn(), get: vi.fn() };
   let fixture: ComponentFixture<ApplicationsPage>;
   let host: HTMLElement;
@@ -37,6 +39,7 @@ describe('ApplicationsPage', () => {
   };
 
   beforeEach(async () => {
+    user.set({ username: 'alice' });
     auth.logout.mockReset().mockReturnValue(of(undefined));
     api.list.mockReset().mockReturnValue(of([]));
     api.remove.mockReset().mockReturnValue(of(undefined));
@@ -155,6 +158,20 @@ describe('ApplicationsPage', () => {
         'Nie udało się usunąć aplikacji.',
       );
     });
+  });
+
+  it('shows the signed-in username next to Wyloguj', async () => {
+    await render();
+    const name = host.querySelector('[aria-label="Zalogowano jako alice"]');
+    expect(name?.textContent?.trim()).toBe('alice');
+    expect(name?.parentElement).toBe(button('Wyloguj').parentElement);
+  });
+
+  it('shows no name when there is no user', async () => {
+    user.set(null);
+    await render();
+    expect(host.querySelector('[aria-label^="Zalogowano jako"]')).toBeNull();
+    expect(button('Wyloguj')).toBeTruthy();
   });
 
   it('Wyloguj logs out and navigates to /login', async () => {
