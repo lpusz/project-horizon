@@ -1,6 +1,6 @@
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, catchError, debounceTime, map, of, switchMap } from 'rxjs';
+import { Observable, Subject, catchError, debounceTime, map, of, switchMap, tap } from 'rxjs';
 import { ApplicationsApi } from './applications.api';
 import { ApplicationSummary, ListParams, SortField, SortOrder } from './applications.types';
 
@@ -97,6 +97,10 @@ export class ApplicationsStore {
       sort: this.sortState().field,
       order: this.sortState().order,
     });
+  }
+
+  remove(id: string): Observable<void> {
+    return this.api.remove(id).pipe(tap(() => this.reload()));
   }
 
   private load(params: ListParams) {

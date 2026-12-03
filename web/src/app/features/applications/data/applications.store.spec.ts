@@ -15,7 +15,10 @@ const row = (id: string, company: string): ApplicationSummary => ({
 });
 
 describe('ApplicationsStore', () => {
-  const api = { list: vi.fn<(...args: unknown[]) => Observable<ApplicationSummary[]>>() };
+  const api = {
+    list: vi.fn<(...args: unknown[]) => Observable<ApplicationSummary[]>>(),
+    remove: vi.fn(),
+  };
   let store: ApplicationsStore;
 
   const create = () => {
@@ -83,6 +86,15 @@ describe('ApplicationsStore', () => {
     store.reload();
     expect(store.state()).toBe('ready');
     expect(store.items()).toHaveLength(1);
+  });
+
+  it('removes an application and reloads the list', () => {
+    api.remove.mockReturnValue(of(undefined));
+    create();
+    api.list.mockClear();
+    store.remove('1').subscribe();
+    expect(api.remove).toHaveBeenCalledWith('1');
+    expect(api.list).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the rows on screen while refreshing', () => {

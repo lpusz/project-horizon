@@ -32,7 +32,6 @@
       }
     }
   },
-  "home": { "greeting": "Dzień dobry! :)", "logout": "Wyloguj" },
   "applications": {
     "views": { "label": "Widoki", "list": "Lista" },
     "toolbar": {
