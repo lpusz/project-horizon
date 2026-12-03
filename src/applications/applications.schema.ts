@@ -14,26 +14,28 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import { users } from '../users/users.schema.js';
+import {
+  APPLICATION_STATUSES,
+  ENGAGEMENTS,
+  EMPLOYMENT_TYPES,
+  POSITION_CATEGORIES,
+  WORK_MODES,
+} from './applications.types.js';
 
-// Declaration order is the sort order the list view needs (process order, low to high).
-export const applicationStatus = pgEnum('application_status', [
-  'no_response',
-  'in_progress',
-  'offer',
-  'rejected',
-  'closed',
-]);
-export const applicationEngagement = pgEnum('application_engagement', [
-  'low',
-  'medium',
-  'high',
-]);
-export const positionCategory = pgEnum('position_category', [
-  'employee',
-  'manager',
-]);
-export const employmentType = pgEnum('employment_type', ['uop', 'b2b']);
-export const workMode = pgEnum('work_mode', ['onsite', 'hybrid', 'remote']);
+export const applicationStatus = pgEnum(
+  'application_status',
+  APPLICATION_STATUSES,
+);
+export const applicationEngagement = pgEnum(
+  'application_engagement',
+  ENGAGEMENTS,
+);
+export const positionCategory = pgEnum(
+  'position_category',
+  POSITION_CATEGORIES,
+);
+export const employmentType = pgEnum('employment_type', EMPLOYMENT_TYPES);
+export const workMode = pgEnum('work_mode', WORK_MODES);
 
 const createdAt = () =>
   timestamp('created_at', { withTimezone: true }).notNull().defaultNow();

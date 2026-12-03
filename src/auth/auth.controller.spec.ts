@@ -1,5 +1,5 @@
-import type { INestApplication } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { PasswordHasher } from '@nestjs/authentication';
 import { configureApp } from '../app.setup.js';
@@ -26,7 +26,7 @@ describe('AuthController', () => {
     provisionIfNeeded: vi.fn(),
     getProfile: vi.fn(),
   };
-  let app: INestApplication;
+  let app: NestExpressApplication;
   let base: string;
 
   beforeAll(async () => {
@@ -50,7 +50,7 @@ describe('AuthController', () => {
       .overrideProvider(PasswordHasher)
       .useValue(new PasswordHasher({ logN: 10 }))
       .compile();
-    app = moduleRef.createNestApplication();
+    app = moduleRef.createNestApplication<NestExpressApplication>();
     configureApp(app);
     await app.listen(0, '127.0.0.1');
     base = `${await app.getUrl()}/api/auth`;

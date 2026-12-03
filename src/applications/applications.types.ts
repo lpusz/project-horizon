@@ -1,9 +1,32 @@
-export type ApplicationStatus =
-  'no_response' | 'in_progress' | 'offer' | 'rejected' | 'closed';
-export type Engagement = 'low' | 'medium' | 'high';
-export type PositionCategory = 'employee' | 'manager';
-export type EmploymentType = 'uop' | 'b2b';
-export type WorkMode = 'onsite' | 'hybrid' | 'remote';
+// Single source of truth for the enum values: the Drizzle enums, the Zod schemas and the
+// types all derive from these. Declaration order is the process / scale order used for sorting.
+export const APPLICATION_STATUSES = [
+  'no_response',
+  'in_progress',
+  'offer',
+  'rejected',
+  'closed',
+] as const;
+export const ENGAGEMENTS = ['low', 'medium', 'high'] as const;
+export const POSITION_CATEGORIES = ['employee', 'manager'] as const;
+export const EMPLOYMENT_TYPES = ['uop', 'b2b'] as const;
+export const WORK_MODES = ['onsite', 'hybrid', 'remote'] as const;
+export const SORT_FIELDS = [
+  'appliedOn',
+  'company',
+  'position',
+  'status',
+  'engagement',
+  'updatedAt',
+] as const;
+
+type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+type Engagement = (typeof ENGAGEMENTS)[number];
+type PositionCategory = (typeof POSITION_CATEGORIES)[number];
+type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
+type WorkMode = (typeof WORK_MODES)[number];
+export type SortField = (typeof SORT_FIELDS)[number];
+type SortOrder = 'asc' | 'desc';
 
 export type ApplicationSummary = {
   id: string;
@@ -36,8 +59,32 @@ export type ApplicationRecord = ApplicationFields & {
   updatedAt: string;
 };
 
-export type SortField =
-  'appliedOn' | 'company' | 'position' | 'status' | 'engagement' | 'updatedAt';
-export type SortOrder = 'asc' | 'desc';
-
 export type ListQuery = { q?: string; sort: SortField; order: SortOrder };
+
+type HistoryEntry = {
+  id: string;
+  occurredOn: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+};
+type ApplicationLink = {
+  id: string;
+  label: string;
+  url: string;
+  createdAt: string;
+  updatedAt: string;
+};
+type ApplicationFile = {
+  id: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  createdAt: string;
+};
+
+export type ApplicationDetails = ApplicationRecord & {
+  history: HistoryEntry[];
+  links: ApplicationLink[];
+  files: ApplicationFile[];
+};
