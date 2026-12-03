@@ -1,0 +1,58 @@
+<main class="bg-base-200 flex min-h-screen items-center justify-center p-4" *transloco="let t">
+  <section class="bg-base-100 border-base-300 w-full max-w-[380px] rounded-lg border p-8 shadow-xs">
+    <h1 class="text-2xl font-semibold tracking-tight">{{ t('common.brand') }}</h1>
+    <p class="text-base-content/65 mt-1 text-sm">{{ t('auth.login.subtitle') }}</p>
+
+    <form class="mt-6 flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      @if (error(); as kind) {
+        <div role="alert" aria-live="polite" class="alert alert-error alert-soft text-sm">
+          {{ t('auth.login.error.' + kind) }}
+        </div>
+      }
+
+      <div>
+        <label for="username" class="text-base-content/80 mb-1 block text-[13px] font-medium">
+          {{ t('auth.login.username') }}
+        </label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          autofocus
+          class="input w-full"
+          [class.input-error]="showsError('username')"
+          [attr.aria-invalid]="showsError('username')"
+        />
+        @if (showsError('username')) {
+          <p class="text-error mt-1 text-xs">{{ t('auth.login.required') }}</p>
+        }
+      </div>
+
+      <div>
+        <label for="password" class="text-base-content/80 mb-1 block text-[13px] font-medium">
+          {{ t('auth.login.password') }}
+        </label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          class="input w-full"
+          [class.input-error]="showsError('password')"
+          [attr.aria-invalid]="showsError('password')"
+        />
+        @if (showsError('password')) {
+          <p class="text-error mt-1 text-xs">{{ t('auth.login.required') }}</p>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full font-medium" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="loading loading-spinner loading-xs"></span>
+        }
+        {{ t('auth.login.submit') }}
+      </button>
+    </form>
+  </section>
+</main>
