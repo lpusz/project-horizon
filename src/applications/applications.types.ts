@@ -68,7 +68,7 @@ export type HistoryEntry = {
   createdAt: string;
   updatedAt: string;
 };
-type ApplicationLink = {
+export type ApplicationLink = {
   id: string;
   label: string;
   url: string;

@@ -9,7 +9,7 @@ import {
 } from './applications.types.js';
 
 // Only http(s) links are stored, so a javascript: URL can never reach an href.
-const httpUrl = z.url({ protocol: /^https?$/ }).max(2048);
+export const httpUrl = z.url({ protocol: /^https?$/ }).max(2048);
 
 const requiredText = z.string().trim().min(1).max(200);
 // The enum already bounds the values; the cap only limits the size of a malicious payload.

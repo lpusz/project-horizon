@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ApplicationsRepository } from './applications.repository.js';
 import { HistoryRepository } from './history/history.repository.js';
+import { LinksRepository } from './links/links.repository.js';
 import type {
   ApplicationDetails,
   ApplicationFields,
@@ -14,6 +15,7 @@ export class ApplicationsService {
   constructor(
     private readonly repository: ApplicationsRepository,
     private readonly history: HistoryRepository,
+    private readonly links: LinksRepository,
   ) {}
 
   list(userId: string, query: ListQuery): Promise<ApplicationSummary[]> {
@@ -58,7 +60,7 @@ export class ApplicationsService {
     return {
       ...record,
       history: await this.history.listFor(userId, record.id),
-      links: [],
+      links: await this.links.listFor(userId, record.id),
       files: [],
     };
   }
