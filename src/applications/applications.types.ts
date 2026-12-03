@@ -61,7 +61,7 @@ export type ApplicationRecord = ApplicationFields & {
 
 export type ListQuery = { q?: string; sort: SortField; order: SortOrder };
 
-type HistoryEntry = {
+export type HistoryEntry = {
   id: string;
   occurredOn: string;
   content: string;

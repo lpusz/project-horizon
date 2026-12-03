@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ApplicationsRepository } from './applications.repository.js';
+import { HistoryRepository } from './history/history.repository.js';
 import type {
   ApplicationDetails,
   ApplicationFields,
@@ -10,7 +11,10 @@ import type {
 
 @Injectable()
 export class ApplicationsService {
-  constructor(private readonly repository: ApplicationsRepository) {}
+  constructor(
+    private readonly repository: ApplicationsRepository,
+    private readonly history: HistoryRepository,
+  ) {}
 
   list(userId: string, query: ListQuery): Promise<ApplicationSummary[]> {
     return this.repository.list(userId, query);
@@ -19,14 +23,17 @@ export class ApplicationsService {
   async get(userId: string, id: string): Promise<ApplicationDetails> {
     const record = await this.repository.findOne(userId, id);
     if (!record) throw notFound();
-    return withRelated(record);
+    return this.withRelated(userId, record);
   }
 
   async create(
     userId: string,
     fields: ApplicationFields,
   ): Promise<ApplicationDetails> {
-    return withRelated(await this.repository.create(userId, fields));
+    return this.withRelated(
+      userId,
+      await this.repository.create(userId, fields),
+    );
   }
 
   async update(
@@ -36,20 +43,25 @@ export class ApplicationsService {
   ): Promise<ApplicationDetails> {
     const record = await this.repository.update(userId, id, fields);
     if (!record) throw notFound();
-    return withRelated(record);
+    return this.withRelated(userId, record);
   }
 
   async remove(userId: string, id: string): Promise<void> {
     const removed = await this.repository.remove(userId, id);
     if (!removed) throw notFound();
   }
+
+  private async withRelated(
+    userId: string,
+    record: ApplicationRecord,
+  ): Promise<ApplicationDetails> {
+    return {
+      ...record,
+      history: await this.history.listFor(userId, record.id),
+      links: [],
+      files: [],
+    };
+  }
 }
 
 const notFound = () => new NotFoundException('Application not found');
-
-const withRelated = (record: ApplicationRecord): ApplicationDetails => ({
-  ...record,
-  history: [],
-  links: [],
-  files: [],
-});

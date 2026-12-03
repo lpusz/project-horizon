@@ -1,5 +1,7 @@
 import { PasswordHasher } from '@nestjs/authentication';
+import type { DynamicModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { getDrizzleToken } from '@nestjs/drizzle';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import { configureApp } from '../app.setup.js';
@@ -14,7 +16,6 @@ import { UsersRepository } from '../users/users.repository.js';
 import { UsersService } from '../users/users.service.js';
 import type { AuthUser } from '../users/users.types.js';
 import { ApplicationsModule } from './applications.module.js';
-import { ApplicationsRepository } from './applications.repository.js';
 
 type TestUserName = 'alice' | 'bob';
 
@@ -50,6 +51,7 @@ export async function startApplicationsApp(
         ignoreEnvFile: true,
         load: [() => ({ COOKIE_SECURE: false, CORS_ORIGINS: [] })],
       }),
+      databaseModule(database),
       AuthModule,
       ApplicationsModule,
     ],
@@ -61,9 +63,7 @@ export async function startApplicationsApp(
     .overrideProvider(DrizzleSessionStore)
     .useValue({})
     .overrideProvider(PasswordHasher)
-    .useValue(new PasswordHasher({ logN: 10 }))
-    .overrideProvider(ApplicationsRepository)
-    .useValue(new ApplicationsRepository(database.db));
+    .useValue(new PasswordHasher({ logN: 10 }));
 
   const moduleRef = await configure(builder).compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
@@ -81,6 +81,18 @@ export async function startApplicationsApp(
       await app.close();
       await database.close();
     },
+  };
+}
+
+class TestDatabaseModule {}
+
+// Stands in for DatabaseModule: every repository gets the PGlite database.
+function databaseModule(database: TestDatabase): DynamicModule {
+  return {
+    module: TestDatabaseModule,
+    global: true,
+    providers: [{ provide: getDrizzleToken(), useValue: database.db }],
+    exports: [getDrizzleToken()],
   };
 }
 

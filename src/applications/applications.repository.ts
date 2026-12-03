@@ -58,6 +58,23 @@ const toRecord = (row: Row): ApplicationRecord => ({
 const ownedBy = (userId: string, id: string): SQL | undefined =>
   and(eq(applications.id, id), eq(applications.userId, userId));
 
+type Executor = Pick<Database, 'update'>;
+
+// Child rows (history, links, files) call this inside their own transaction, so a change to
+// any of them moves the application's "last updated" and a foreign owner is rejected here.
+export async function touchApplication(
+  executor: Executor,
+  userId: string,
+  applicationId: string,
+): Promise<boolean> {
+  const touched = await executor
+    .update(applications)
+    .set({ updatedAt: sql`now()` })
+    .where(ownedBy(userId, applicationId))
+    .returning({ id: applications.id });
+  return touched.length > 0;
+}
+
 @Injectable()
 export class ApplicationsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
