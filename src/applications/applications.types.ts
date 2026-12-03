@@ -75,7 +75,7 @@ export type ApplicationLink = {
   createdAt: string;
   updatedAt: string;
 };
-type ApplicationFile = {
+export type ApplicationFile = {
   id: string;
   fileName: string;
   contentType: string;

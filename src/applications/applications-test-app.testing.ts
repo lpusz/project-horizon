@@ -3,6 +3,7 @@ import type { DynamicModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { InMemoryDisk, StorageModule } from '@nestjs/storage';
 import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import { configureApp } from '../app.setup.js';
 import { AuthModule } from '../auth/auth.module.js';
@@ -22,6 +23,7 @@ type TestUserName = 'alice' | 'bob';
 export type ApplicationsTestApp = {
   app: NestExpressApplication;
   db: TestDatabase['db'];
+  disk: InMemoryDisk;
   base: string;
   users: Record<TestUserName, AuthUser>;
   // Signs in through the real /auth/login and returns the session cookie.
@@ -44,6 +46,7 @@ export async function startApplicationsApp(
     alice: await createUser(database, 'alice'),
     bob: await createUser(database, 'bob'),
   };
+  const disk = new InMemoryDisk();
   const builder = Test.createTestingModule({
     imports: [
       ConfigModule.forRoot({
@@ -52,6 +55,7 @@ export async function startApplicationsApp(
         load: [() => ({ COOKIE_SECURE: false, CORS_ORIGINS: [] })],
       }),
       databaseModule(database),
+      StorageModule.forRoot({ disks: { default: disk } }),
       AuthModule,
       ApplicationsModule,
     ],
@@ -74,6 +78,7 @@ export async function startApplicationsApp(
   return {
     app,
     db: database.db,
+    disk,
     base,
     users,
     ...httpClient(base),

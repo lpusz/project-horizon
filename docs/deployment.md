@@ -112,3 +112,12 @@ docker compose up -d --build
 ```
 
 Migrations run automatically through the `migrate` service before `app` starts.
+
+## 8. Backups
+
+State lives in two named volumes: `pgdata` (the database) and `uploads` (attachments at `/data/uploads`). Back up both together, so a restored database never points at files that are missing.
+
+```bash
+docker compose exec -T db pg_dump -U horizon horizon > horizon.sql
+docker run --rm -v horizon_uploads:/data -v "$PWD":/backup alpine tar czf /backup/uploads.tar.gz -C /data .
+```
