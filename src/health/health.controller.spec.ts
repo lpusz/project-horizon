@@ -1,3 +1,4 @@
+import { AuthenticationModule } from '@nestjs/authentication';
 import { ServiceUnavailableException } from '@nestjs/common';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { Test } from '@nestjs/testing';
@@ -47,4 +48,25 @@ describe('HealthController', () => {
     const error = await controller.ready().catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ServiceUnavailableException);
   }, 5000);
+});
+
+describe('health endpoints behind the authentication guard', () => {
+  it('answer without credentials, as Docker and the proxy probe them', async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [TerminusModule, AuthenticationModule.forRoot()],
+      controllers: [HealthController],
+      providers: [
+        DatabaseHealthIndicator,
+        { provide: getDrizzleToken(), useValue: { execute: vi.fn() } },
+      ],
+    }).compile();
+    const app = moduleRef.createNestApplication();
+    await app.listen(0, '127.0.0.1');
+    try {
+      const res = await fetch(`${await app.getUrl()}/health`);
+      expect(res.status).toBe(200);
+    } finally {
+      await app.close();
+    }
+  });
 });

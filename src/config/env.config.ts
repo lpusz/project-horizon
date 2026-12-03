@@ -18,6 +18,8 @@ export const envSchema = z.object({
     ),
   THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
   THROTTLE_LIMIT: z.coerce.number().int().positive().default(100),
+  // The session cookie is Secure by default; turn it off only for plain HTTP, e.g. through an SSH tunnel.
+  COOKIE_SECURE: z.stringbool().default(true),
   // Unset: Swagger UI is served outside production only.
   SWAGGER_ENABLED: z.stringbool().optional(),
 });

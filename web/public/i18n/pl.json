@@ -1,6 +1,7 @@
 {
   "common": {
-    "appName": "Project Horizon"
+    "appName": "Project Horizon",
+    "brand": "Horizon"
   },
   "status": {
     "subtitle": "Stan komponentów systemu",
@@ -15,5 +16,23 @@
       "error": "Błąd połączenia"
     },
     "refresh": "Odśwież status"
+  },
+  "auth": {
+    "login": {
+      "subtitle": "Zaloguj się, aby kontynuować",
+      "username": "Login",
+      "password": "Hasło",
+      "submit": "Zaloguj się",
+      "required": "Pole jest wymagane",
+      "error": {
+        "invalid": "Nieprawidłowy login lub hasło",
+        "throttled": "Zbyt wiele prób logowania. Odczekaj chwilę i spróbuj ponownie.",
+        "server": "Nie udało się połączyć z serwerem. Spróbuj ponownie."
+      }
+    }
+  },
+  "home": {
+    "greeting": "Dzień dobry! :)",
+    "logout": "Wyloguj"
   }
 }

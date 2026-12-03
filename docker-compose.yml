@@ -42,6 +42,8 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-horizon}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@db:5432/${POSTGRES_DB:-horizon}
       # Same origin through the web proxy, so no cross-origin access is needed.
       CORS_ORIGINS: ''
+      # The app is reached over plain HTTP through the SSH tunnel; set true when it sits behind HTTPS.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
     depends_on:
       migrate:
         condition: service_completed_successfully

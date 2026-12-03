@@ -9,6 +9,8 @@ Modular monolith: one NestJS app, code split by feature (vertical slices), one P
 | `src/config` | Zod schema for environment variables; the app fails at boot when it is invalid |
 | `src/database` | Drizzle connection (`DatabaseModule`), `migrate.ts` release step |
 | `src/health` | `GET /api/health` (liveness), `GET /api/ready` (database check) |
+| `src/users` | `users` and `user_settings` tables, password verification (hash never leaves the module), first-login provisioning, `create-user` script |
+| `src/auth` | Session cookie authentication: global deny-by-default guard, `sessions` table store, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
 | `src/rate-limit` | Global throttler guard, configured from env |
 | `src/app.setup.ts` | `configureApp`: `/api` global prefix, helmet, CORS, validation pipe, shutdown hooks; Swagger helpers |
 | `web/` | Angular SPA (standalone, signals, Tailwind + DaisyUI, Transloco i18n); its own `package.json`, excluded from root tooling (ADR 0007) |
@@ -32,7 +34,7 @@ All API routes live under the `/api` prefix.
 
 ## Data flow
 
-Request -> helmet/CORS -> throttler guard -> (authentication guard, once added) -> validation pipe -> controller -> service -> repository -> PostgreSQL.
+Request -> helmet/CORS -> authentication guard -> throttler guard -> validation pipe -> controller -> service -> repository -> PostgreSQL.
 
 ## Runtime topology
 
@@ -43,5 +45,7 @@ Request -> helmet/CORS -> throttler guard -> (authentication guard, once added) 
 | `app` (NestJS, port 3000) | none | `web` over `horizon_net` |
 | `db` (PostgreSQL 17) | none | `app`, `migrate`, `adminer` over `horizon_net` |
 | `migrate` (one-shot) | none | runs before `app`, then exits |
+
+Routes are private unless marked `@Public()` (health, ready, login). The SPA guards `/` and `/status` and sends guests to `/login`.
 
 Setup and hardening: [`deployment.md`](deployment.md). Decisions and their reasons: `docs/adr/`.

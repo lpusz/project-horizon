@@ -4,6 +4,7 @@
     "src/main.ts",
     "src/openapi.ts",
     "src/database/migrate.ts",
+    "src/users/create-user.ts",
     "src/**/*.spec.ts"
   ],
   "project": [

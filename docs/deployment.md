@@ -92,7 +92,19 @@ Then `ssh -N horizon`. Open the app at `http://localhost:8080` (the status page 
 
 Open `http://localhost:8081` and log in with: System `PostgreSQL`, Server `db`, and the user, password and database from `.env`.
 
-## 6. Update
+## 6. Create accounts
+
+There is no sign-up. Create an account on the server; the script prints a random password once and stores only its hash:
+
+```bash
+docker compose exec app node dist/users/create-user.js --username admin --email user@example.com
+```
+
+Running it again for an existing username sets a new password. Deactivate an account by setting `users.is_active` to `false` in Adminer; its sessions stop working on the next request.
+
+The session cookie is sent without the `Secure` flag because the stack is reached over plain HTTP through the tunnel (`COOKIE_SECURE` defaults to `false` in `docker-compose.yml`). Set `COOKIE_SECURE=true` in `.env` if you put HTTPS in front.
+
+## 7. Update
 
 ```bash
 git pull
