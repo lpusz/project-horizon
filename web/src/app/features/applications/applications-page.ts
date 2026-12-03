@@ -13,6 +13,7 @@ import { ConfirmDialog } from '../../shared/ui/confirm-dialog';
 import { ApplicationDrawerStore } from './data/application-drawer.store';
 import { ApplicationsStore } from './data/applications.store';
 import { ApplicationSummary } from './data/applications.types';
+import { ApplicationDrawer } from './drawer/application-drawer';
 import { ApplicationList } from './list/application-list';
 import { ListToolbar } from './list/list-toolbar';
 
@@ -22,7 +23,7 @@ type DeleteTarget = { id: string; company: string; position: string };
 // dialogs. The list is only one view over ApplicationsStore, so a board can sit beside it.
 @Component({
   selector: 'app-applications-page',
-  imports: [TranslocoDirective, ListToolbar, ApplicationList, ConfirmDialog],
+  imports: [TranslocoDirective, ListToolbar, ApplicationList, ApplicationDrawer, ConfirmDialog],
   providers: [ApplicationsStore, ApplicationDrawerStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './applications-page.html',

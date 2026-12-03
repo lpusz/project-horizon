@@ -5,7 +5,7 @@
   aria-modal="true"
   aria-labelledby="confirm-dialog-title"
   aria-describedby="confirm-dialog-message"
-  (keydown.escape)="cancelled.emit()"
+  (keydown.escape)="$event.stopPropagation(); cancelled.emit()"
 >
   <div class="modal-box border-base-300 rounded-lg border shadow-xs">
     <h2 id="confirm-dialog-title" class="text-lg font-semibold tracking-tight">{{ title() }}</h2>

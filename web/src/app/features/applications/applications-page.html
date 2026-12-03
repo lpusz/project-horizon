@@ -73,6 +73,8 @@
     }
   </main>
 
+  <app-application-drawer (deleteRequested)="askDelete($event)" />
+
   @if (deleteTarget(); as target) {
     <app-confirm-dialog
       [title]="t('applications.delete.title')"

@@ -1,0 +1,153 @@
+<form
+  *transloco="let t"
+  class="flex min-h-0 flex-1 flex-col"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  novalidate
+>
+  <header class="border-base-300 flex items-center justify-between border-b px-6 py-4">
+    <h2 class="text-lg font-semibold tracking-tight">
+      {{ initial() ? t('applications.drawer.editTitle') : t('applications.drawer.createTitle') }}
+    </h2>
+    <button type="button" class="btn btn-ghost btn-sm btn-square" [attr.aria-label]="t('common.close')" (click)="closed.emit()">
+      <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round" />
+      </svg>
+    </button>
+  </header>
+
+  <div class="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+    @if (error()) {
+      <div role="alert" aria-live="polite" class="alert alert-error alert-soft text-sm">{{ t('applications.form.saveError') }}</div>
+    }
+
+    <section class="space-y-4">
+      <h3 class="text-base-content/60 text-xs font-medium tracking-wide uppercase">{{ t('applications.form.sections.basic') }}</h3>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="company" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.company') }} *</label>
+          <input #companyInput id="company" type="text" formControlName="company" class="input w-full" [class.input-error]="showsError('company')" [attr.aria-invalid]="showsError('company')" />
+          @if (showsError('company')) { <p class="text-error mt-1 text-xs">{{ t('applications.form.required') }}</p> }
+        </div>
+        <div>
+          <label for="position" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.position') }} *</label>
+          <input id="position" type="text" formControlName="position" class="input w-full" [class.input-error]="showsError('position')" [attr.aria-invalid]="showsError('position')" />
+          @if (showsError('position')) { <p class="text-error mt-1 text-xs">{{ t('applications.form.required') }}</p> }
+        </div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label for="status" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.status') }} *</label>
+          <select id="status" formControlName="status" class="select w-full">
+            @for (status of statuses; track status) { <option [value]="status">{{ t('applications.status.' + status) }}</option> }
+          </select>
+        </div>
+        <div>
+          <label for="engagement" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.engagement') }} *</label>
+          <select id="engagement" formControlName="engagement" class="select w-full">
+            @for (level of engagements; track level) { <option [value]="level">{{ t('applications.engagement.' + level) }}</option> }
+          </select>
+        </div>
+        <div>
+          <label for="appliedOn" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.appliedOn') }} *</label>
+          <input id="appliedOn" type="date" formControlName="appliedOn" class="input w-full tabular-nums" [class.input-error]="showsError('appliedOn')" [attr.aria-invalid]="showsError('appliedOn')" />
+          @if (showsError('appliedOn')) { <p class="text-error mt-1 text-xs">{{ t('applications.form.required') }}</p> }
+        </div>
+      </div>
+    </section>
+
+    <section class="border-base-300 space-y-4 border-t pt-5">
+      <h3 class="text-base-content/60 text-xs font-medium tracking-wide uppercase">{{ t('applications.form.sections.details') }}</h3>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div role="group" aria-labelledby="category-label">
+          <span id="category-label" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.positionCategory') }}</span>
+          <div class="flex gap-2">
+            @for (category of categories; track category) {
+              <button
+                type="button"
+                class="btn btn-sm font-medium"
+                [class.btn-primary]="form.controls.positionCategory.value === category"
+                [class.btn-outline]="form.controls.positionCategory.value !== category"
+                [class.border-base-300]="form.controls.positionCategory.value !== category"
+                [attr.aria-pressed]="form.controls.positionCategory.value === category"
+                (click)="setCategory(category)"
+              >
+                {{ t('applications.category.' + category) }}
+              </button>
+            }
+          </div>
+        </div>
+        <div>
+          <label for="salary" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.salary') }}</label>
+          <input id="salary" type="number" min="0" step="1" inputmode="numeric" formControlName="salary" class="input w-full tabular-nums" [class.input-error]="showsError('salary')" [attr.aria-invalid]="showsError('salary')" />
+          @if (showsError('salary')) { <p class="text-error mt-1 text-xs">{{ t('applications.form.invalidSalary') }}</p> }
+        </div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div role="group" aria-labelledby="employment-label">
+          <span id="employment-label" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.employmentTypes') }}</span>
+          <div class="flex flex-wrap gap-2">
+            @for (type of employmentTypes; track type) {
+              <button
+                type="button"
+                class="btn btn-sm rounded-full font-medium"
+                [class.btn-primary]="form.controls.employmentTypes.value.includes(type)"
+                [class.btn-outline]="!form.controls.employmentTypes.value.includes(type)"
+                [class.border-base-300]="!form.controls.employmentTypes.value.includes(type)"
+                [attr.aria-pressed]="form.controls.employmentTypes.value.includes(type)"
+                (click)="toggleEmployment(type)"
+              >
+                {{ t('applications.employmentType.' + type) }}
+              </button>
+            }
+          </div>
+        </div>
+        <div role="group" aria-labelledby="workmode-label">
+          <span id="workmode-label" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.workModes') }}</span>
+          <div class="flex flex-wrap gap-2">
+            @for (mode of workModes; track mode) {
+              <button
+                type="button"
+                class="btn btn-sm rounded-full font-medium"
+                [class.btn-primary]="form.controls.workModes.value.includes(mode)"
+                [class.btn-outline]="!form.controls.workModes.value.includes(mode)"
+                [class.border-base-300]="!form.controls.workModes.value.includes(mode)"
+                [attr.aria-pressed]="form.controls.workModes.value.includes(mode)"
+                (click)="toggleWorkMode(mode)"
+              >
+                {{ t('applications.workMode.' + mode) }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+      <div>
+        <label for="jobUrl" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.jobUrl') }}</label>
+        <input id="jobUrl" type="text" inputmode="url" placeholder="https://..." formControlName="jobUrl" class="input w-full" [class.input-error]="showsError('jobUrl')" [attr.aria-invalid]="showsError('jobUrl')" />
+        @if (showsError('jobUrl')) { <p class="text-error mt-1 text-xs">{{ t('applications.form.invalidUrl') }}</p> }
+      </div>
+    </section>
+
+    <section class="border-base-300 space-y-4 border-t pt-5">
+      <h3 class="text-base-content/60 text-xs font-medium tracking-wide uppercase">{{ t('applications.form.sections.notes') }}</h3>
+      <div>
+        <label for="notes" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.notes') }}</label>
+        <textarea id="notes" rows="6" formControlName="notes" class="textarea w-full"></textarea>
+        <p class="text-base-content/45 mt-1 text-xs">{{ t('applications.form.markdownHint') }}</p>
+      </div>
+      <div>
+        <label for="jobDescription" class="text-base-content/80 mb-1 block text-[13px] font-medium">{{ t('applications.form.jobDescription') }}</label>
+        <textarea id="jobDescription" rows="8" formControlName="jobDescription" class="textarea w-full"></textarea>
+        <p class="text-base-content/45 mt-1 text-xs">{{ t('applications.form.markdownHint') }}</p>
+      </div>
+    </section>
+  </div>
+
+  <footer class="border-base-300 bg-base-100 flex justify-end gap-2 border-t px-6 py-3">
+    <button type="button" class="btn btn-outline btn-sm border-base-300 font-medium" (click)="cancelled.emit()">{{ t('common.cancel') }}</button>
+    <button type="submit" class="btn btn-primary btn-sm font-medium" [disabled]="saving()">
+      @if (saving()) { <span class="loading loading-spinner loading-xs"></span> }
+      {{ t('common.save') }}
+    </button>
+  </footer>
+</form>
