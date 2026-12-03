@@ -1,10 +1,4 @@
-<form
-  *transloco="let t"
-  class="flex min-h-0 flex-1 flex-col"
-  [formGroup]="form"
-  (ngSubmit)="submit()"
-  novalidate
->
+<div *transloco="let t" class="flex min-h-0 flex-1 flex-col">
   <header class="border-base-300 flex items-center justify-between border-b px-6 py-4">
     <h2 class="text-lg font-semibold tracking-tight">
       {{ initial() ? t('applications.drawer.editTitle') : t('applications.drawer.createTitle') }}
@@ -16,7 +10,8 @@
     </button>
   </header>
 
-  <div class="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+  <div class="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
+    <form id="application-form" class="space-y-6" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     @if (error()) {
       <div role="alert" aria-live="polite" class="alert alert-error alert-soft text-sm">{{ t('applications.form.saveError') }}</div>
     }
@@ -141,13 +136,22 @@
         <p class="text-base-content/45 mt-1 text-xs">{{ t('applications.form.markdownHint') }}</p>
       </div>
     </section>
+    </form>
+
+    <section class="border-base-300 border-t pt-5">
+      @if (initial()) {
+        <ng-content select="[attachments]" />
+      } @else {
+        <p class="text-base-content/65 text-sm">{{ t('applications.form.attachmentsAfterSave') }}</p>
+      }
+    </section>
   </div>
 
   <footer class="border-base-300 bg-base-100 flex justify-end gap-2 border-t px-6 py-3">
     <button type="button" class="btn btn-outline btn-sm border-base-300 font-medium" (click)="cancelled.emit()">{{ t('common.cancel') }}</button>
-    <button type="submit" class="btn btn-primary btn-sm font-medium" [disabled]="saving()">
+    <button type="submit" form="application-form" class="btn btn-primary btn-sm font-medium" [disabled]="saving()">
       @if (saving()) { <span class="loading loading-spinner loading-xs"></span> }
       {{ t('common.save') }}
     </button>
   </footer>
-</form>
+</div>

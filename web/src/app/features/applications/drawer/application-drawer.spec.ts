@@ -116,6 +116,19 @@ describe('ApplicationDrawer', () => {
     expect(store.mode()).toBe('view');
   });
 
+  it('offers file and link attachments while editing, and a hint while creating', async () => {
+    store.openEdit('a1');
+    await fixture.whenStable();
+    expect(host.querySelector('#company')).not.toBeNull();
+    expect(button('Dodaj plik')).toBeTruthy();
+    expect(button('Dodaj link')).toBeTruthy();
+
+    store.openCreate();
+    await fixture.whenStable();
+    expect(text()).toContain('Załączniki i linki dodasz po zapisaniu aplikacji.');
+    expect(host.querySelector('input[type="file"]')).toBeNull();
+  });
+
   it('closes a pristine form on Esc without asking', async () => {
     store.openCreate();
     await fixture.whenStable();

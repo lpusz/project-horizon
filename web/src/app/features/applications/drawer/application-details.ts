@@ -12,6 +12,7 @@ import { StatusBadge } from '../ui/status-badge';
 @Component({
   selector: 'app-application-details',
   imports: [TranslocoDirective, MarkdownView, StatusBadge, EngagementBadge],
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './application-details.html',
 })

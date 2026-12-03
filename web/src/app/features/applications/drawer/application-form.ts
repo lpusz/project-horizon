@@ -35,6 +35,7 @@ const HTTP_URL = /^https?:\/\/\S+$/i;
 @Component({
   selector: 'app-application-form',
   imports: [ReactiveFormsModule, TranslocoDirective],
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './application-form.html',
 })

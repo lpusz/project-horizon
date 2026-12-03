@@ -46,7 +46,13 @@
                 (submitted)="save($event)"
                 (cancelled)="requestCancel()"
                 (closed)="requestClose()"
-              />
+              >
+                <app-attachments-section
+                  attachments
+                  [files]="store.details()?.files ?? []"
+                  [links]="store.details()?.links ?? []"
+                />
+              </app-application-form>
             }
           }
         }

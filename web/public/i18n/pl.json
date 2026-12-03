@@ -149,6 +149,7 @@
       "jobUrl": "Link do ogłoszenia",
       "notes": "Notatki i przygotowanie",
       "jobDescription": "Treść ogłoszenia",
+      "attachmentsAfterSave": "Załączniki i linki dodasz po zapisaniu aplikacji.",
       "markdownHint": "Obsługuje Markdown",
       "required": "Pole jest wymagane",
       "invalidUrl": "Podaj poprawny adres zaczynający się od http:// lub https://",
