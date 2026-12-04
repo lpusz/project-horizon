@@ -12,13 +12,14 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ApiKeysApi } from '../data/api-keys.api';
 import { CreatedApiKey } from '../data/api-keys.types';
+import { FocusTrap } from '../../../shared/ui/focus-trap';
 
 const NAME_MAX = 100;
 
 // Rendered only while open (the parent wraps it in @if).
 @Component({
   selector: 'app-generate-key-dialog',
-  imports: [TranslocoDirective],
+  imports: [TranslocoDirective, FocusTrap],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './generate-key-dialog.html',
 })
