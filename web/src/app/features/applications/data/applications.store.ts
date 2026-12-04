@@ -8,7 +8,9 @@ export type ListState = 'loading' | 'ready' | 'error';
 
 const SEARCH_DEBOUNCE_MS = 250;
 
-type Loaded = { ok: true; items: ApplicationSummary[]; q: string } | { ok: false };
+type Loaded =
+  | { ok: true; items: ApplicationSummary[]; q: string; params: ListParams }
+  | { ok: false; params: ListParams };
 
 // Owns the list, its search and sort. It knows nothing about how the list is drawn, so a
 // board view can use the same store.
@@ -24,6 +26,7 @@ export class ApplicationsStore {
   private readonly itemList = signal<ApplicationSummary[]>([]);
   private readonly listState = signal<ListState>('loading');
   private readonly loadedQuery = signal('');
+  private loadedParams: ListParams | null = null;
   private readonly refreshingState = signal(false);
   private readonly refreshFailedState = signal(false);
 
@@ -59,14 +62,20 @@ export class ApplicationsStore {
         // switchMap drops superseded requests, so any result that arrives is the latest one.
         this.refreshingState.set(false);
         if (!result.ok) {
-          // Rows already on screen stay; the full error view is only for when there is nothing to show.
-          if (this.listState() === 'ready') this.refreshFailedState.set(true);
+          // Rows stay only when the failed request asked for what is already shown (a plain
+          // refresh); a changed search or sort would leave rows that do not match the toolbar.
+          const keepRows =
+            this.listState() === 'ready' &&
+            this.itemList().length > 0 &&
+            this.sameParams(result.params, this.loadedParams);
+          if (keepRows) this.refreshFailedState.set(true);
           else this.listState.set('error');
           return;
         }
         this.refreshFailedState.set(false);
         this.itemList.set(result.items);
         this.loadedQuery.set(result.q);
+        this.loadedParams = result.params;
         this.listState.set('ready');
       });
     this.typing
@@ -120,13 +129,23 @@ export class ApplicationsStore {
   }
 
   remove(id: string): Observable<void> {
-    return this.api.remove(id).pipe(tap(() => this.reload()));
+    return this.api.remove(id).pipe(
+      tap(() => {
+        // Dropped locally so a failed reload cannot leave the deleted row on screen.
+        this.itemList.update((items) => items.filter((item) => item.id !== id));
+        this.reload();
+      }),
+    );
   }
 
   private load(params: ListParams) {
     return this.api.list(params).pipe(
-      map((items): Loaded => ({ ok: true, items, q: params.q })),
-      catchError(() => of<Loaded>({ ok: false })),
+      map((items): Loaded => ({ ok: true, items, q: params.q, params })),
+      catchError(() => of<Loaded>({ ok: false, params })),
     );
+  }
+
+  private sameParams(a: ListParams, b: ListParams | null): boolean {
+    return !!b && a.q === b.q && a.sort === b.sort && a.order === b.order;
   }
 }

@@ -196,6 +196,40 @@ describe('ApplicationsStore', () => {
       expect(store.refreshing()).toBe(false);
     });
 
+    it('a failed sort change shows the error view, not rows in the old order', () => {
+      create();
+      api.list.mockReturnValueOnce(throwError(() => new Error('down')));
+      store.setSort('company');
+      expect(store.state()).toBe('error');
+      expect(store.refreshFailed()).toBe(false);
+    });
+
+    it('a failed search shows the error view, not rows that do not match', () => {
+      create();
+      api.list.mockReturnValueOnce(throwError(() => new Error('down')));
+      store.setQuery('zzz');
+      vi.advanceTimersByTime(250);
+      expect(store.state()).toBe('error');
+      expect(store.refreshFailed()).toBe(false);
+    });
+
+    it('a failed refresh of an empty list shows the error view', () => {
+      api.list.mockReturnValue(of([]));
+      create();
+      api.list.mockReturnValueOnce(throwError(() => new Error('down')));
+      store.refresh();
+      expect(store.state()).toBe('error');
+    });
+
+    it('a failed reload after a removal does not bring the deleted row back', () => {
+      api.list.mockReturnValue(of([row('1', 'Acme Corp'), row('2', 'Globex')]));
+      api.remove.mockReturnValue(of(undefined));
+      create();
+      api.list.mockReturnValueOnce(throwError(() => new Error('down')));
+      store.remove('1').subscribe();
+      expect(store.items().map((item) => item.id)).toEqual(['2']);
+    });
+
     it('a first-load failure still shows the error view', () => {
       api.list.mockReturnValueOnce(throwError(() => new Error('down')));
       create();

@@ -222,6 +222,17 @@ describe('ApplicationsPage', () => {
       expect(refreshButton().disabled).toBe(false);
     });
 
+    it('the warning can be dismissed', async () => {
+      await render();
+      api.list.mockReturnValue(throwError(() => new Error('down')));
+      refreshButton().click();
+      await fixture.whenStable();
+      host.querySelector<HTMLButtonElement>('[role="alert"] button')?.click();
+      await fixture.whenStable();
+      expect(text()).not.toContain('Nie udało się odświeżyć listy.');
+      expect(text()).toContain('Backend Developer');
+    });
+
     it('refreshes the open drawer details in view mode', async () => {
       api.get.mockReturnValue(of(fullDetails));
       await render();

@@ -188,6 +188,13 @@ describe('ApplicationDrawerStore', () => {
       expect(store.details()?.notes).toBe('saved');
     });
 
+    it('are ignored after starting an edit', () => {
+      const late = stale();
+      store.startEdit();
+      late.next({ ...details(), notes: 'stale' });
+      expect(store.details()?.notes).toBe('');
+    });
+
     it('are ignored after closing', () => {
       const late = stale();
       store.close();
