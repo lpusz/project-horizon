@@ -301,6 +301,85 @@
                 "desc"
               ]
             }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "no_response",
+                    "in_progress",
+                    "offer",
+                    "rejected",
+                    "closed"
+                  ]
+                },
+                {
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "no_response",
+                      "in_progress",
+                      "offer",
+                      "rejected",
+                      "closed"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "engagement",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "low",
+                    "medium",
+                    "high"
+                  ]
+                },
+                {
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "appliedPeriod",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "all",
+              "type": "string",
+              "enum": [
+                "all",
+                "last_7d",
+                "last_30d",
+                "last_90d",
+                "older_than_14d",
+                "older_than_30d"
+              ]
+            }
           }
         ],
         "responses": {

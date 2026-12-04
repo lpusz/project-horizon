@@ -59,7 +59,24 @@
       "orderAsc": "Rosnąco",
       "orderDesc": "Malejąco",
       "orderToggle": "Zmień kierunek sortowania",
-      "refresh": "Odśwież listę"
+      "refresh": "Odśwież listę",
+      "filters": "Filtry"
+    },
+    "filters": {
+      "panelLabel": "Filtry listy aplikacji",
+      "statusLabel": "Status",
+      "engagementLabel": "Zaangażowanie",
+      "periodLabel": "Okres aplikacji",
+      "clearAll": "Wyczyść filtry",
+      "removeChip": "Usuń filtr",
+      "period": {
+        "all": "Wszystkie",
+        "last_7d": "Ostatnie 7 dni",
+        "last_30d": "Ostatnie 30 dni",
+        "last_90d": "Ostatnie 90 dni",
+        "older_than_14d": "Starsze niż 14 dni",
+        "older_than_30d": "Starsze niż 30 dni"
+      }
     },
     "sort": {
       "appliedOn": "Data aplikacji",

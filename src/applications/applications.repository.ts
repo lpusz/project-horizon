@@ -1,6 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, desc, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  lt,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
 import type { Database } from '../database/database.js';
 import { applicationFiles, applications } from './applications.schema.js';
@@ -83,31 +95,58 @@ export async function touchApplication(
   return touched.length > 0;
 }
 
+function buildListWhere(
+  userId: string,
+  {
+    q,
+    status,
+    engagement,
+    appliedFrom,
+    appliedBefore,
+  }: Pick<ListQuery, 'q' | 'status' | 'engagement'> & {
+    appliedFrom?: string;
+    appliedBefore?: string;
+  },
+): SQL | undefined {
+  const phrase = q?.trim();
+  const pattern = phrase ? `%${escapeLike(phrase)}%` : undefined;
+  return and(
+    eq(applications.userId, userId),
+    pattern
+      ? or(
+          ilike(applications.company, pattern),
+          ilike(applications.position, pattern),
+        )
+      : undefined,
+    status?.length ? inArray(applications.status, status) : undefined,
+    engagement?.length
+      ? inArray(applications.engagement, engagement)
+      : undefined,
+    appliedFrom ? gte(applications.appliedOn, appliedFrom) : undefined,
+    appliedBefore ? lt(applications.appliedOn, appliedBefore) : undefined,
+  );
+}
+
 @Injectable()
 export class ApplicationsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   async list(
     userId: string,
-    { q, sort, order }: ListQuery,
+    {
+      sort,
+      order,
+      ...filters
+    }: Omit<ListQuery, 'appliedPeriod'> & {
+      appliedFrom?: string;
+      appliedBefore?: string;
+    },
   ): Promise<ApplicationSummary[]> {
-    const phrase = q?.trim();
-    const pattern = phrase ? `%${escapeLike(phrase)}%` : undefined;
     const direction = order === 'asc' ? asc : desc;
     const rows = await this.db
       .select()
       .from(applications)
-      .where(
-        and(
-          eq(applications.userId, userId),
-          pattern
-            ? or(
-                ilike(applications.company, pattern),
-                ilike(applications.position, pattern),
-              )
-            : undefined,
-        ),
-      )
+      .where(buildListWhere(userId, filters))
       .orderBy(
         direction(SORT_COLUMNS[sort]),
         desc(applications.createdAt),

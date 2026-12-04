@@ -19,6 +19,14 @@ export const SORT_FIELDS = [
   'engagement',
   'updatedAt',
 ] as const;
+export const APPLIED_PERIODS = [
+  'all',
+  'last_7d',
+  'last_30d',
+  'last_90d',
+  'older_than_14d',
+  'older_than_30d',
+] as const;
 
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 export type Engagement = (typeof ENGAGEMENTS)[number];
@@ -27,6 +35,7 @@ type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 type WorkMode = (typeof WORK_MODES)[number];
 export type SortField = (typeof SORT_FIELDS)[number];
 type SortOrder = 'asc' | 'desc';
+export type AppliedPeriod = (typeof APPLIED_PERIODS)[number];
 
 export type ApplicationSummary = {
   id: string;
@@ -60,7 +69,14 @@ export type ApplicationRecord = ApplicationFields & {
   updatedAt: string;
 };
 
-export type ListQuery = { q?: string; sort: SortField; order: SortOrder };
+export type ListQuery = {
+  q?: string;
+  sort: SortField;
+  order: SortOrder;
+  status?: ApplicationStatus[];
+  engagement?: Engagement[];
+  appliedPeriod?: AppliedPeriod;
+};
 
 export type HistoryEntry = {
   id: string;

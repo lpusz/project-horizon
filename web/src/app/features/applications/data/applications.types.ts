@@ -17,6 +17,14 @@ export const SORT_FIELDS = [
   'engagement',
   'updatedAt',
 ] as const;
+export const APPLIED_PERIODS = [
+  'all',
+  'last_7d',
+  'last_30d',
+  'last_90d',
+  'older_than_14d',
+  'older_than_30d',
+] as const;
 
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 export type Engagement = (typeof ENGAGEMENTS)[number];
@@ -25,6 +33,13 @@ export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 export type WorkMode = (typeof WORK_MODES)[number];
 export type SortField = (typeof SORT_FIELDS)[number];
 export type SortOrder = 'asc' | 'desc';
+export type AppliedPeriod = (typeof APPLIED_PERIODS)[number];
+
+export interface ApplicationFilters {
+  status: ApplicationStatus[];
+  engagement: Engagement[];
+  appliedPeriod: AppliedPeriod;
+}
 
 export interface ApplicationSummary {
   id: string;
@@ -88,6 +103,9 @@ export interface ListParams {
   q: string;
   sort: SortField;
   order: SortOrder;
+  status: ApplicationStatus[];
+  engagement: Engagement[];
+  appliedPeriod: AppliedPeriod;
 }
 
 export interface HistoryInput {

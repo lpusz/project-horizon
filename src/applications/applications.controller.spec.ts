@@ -148,11 +148,36 @@ describe('ApplicationsController', () => {
         `?sort=${encodeURIComponent('company; DROP TABLE applications')}`,
         '?order=sideways',
         '?limit=5',
+        '?status=unknown_status',
+        '?engagement=extreme',
+        '?appliedPeriod=last_1000d',
       ]) {
         expect((await t.call(bob, 'GET', `/applications${query}`)).status).toBe(
           400,
         );
       }
+    });
+
+    it('filters by single and multi-value status, engagement, and appliedPeriod', async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      await create(bob, {
+        ...valid,
+        company: 'Today Offer',
+        appliedOn: today,
+        status: 'offer',
+        engagement: 'high',
+      });
+      expect(await companies('?status=offer')).toEqual(['Today Offer']);
+      expect(
+        await companies('?status=offer&status=no_response&engagement=high'),
+      ).toEqual(['Today Offer']);
+      expect(await companies('?appliedPeriod=last_7d')).toEqual([
+        'Today Offer',
+      ]);
+      expect(await companies('?appliedPeriod=older_than_30d')).toEqual([
+        'Alpha Labs',
+        'Zeta Studio',
+      ]);
     });
 
     it('treats an injection payload in q as a plain phrase', async () => {
@@ -161,7 +186,7 @@ describe('ApplicationsController', () => {
           `?q=${encodeURIComponent("'; DROP TABLE applications; --")}`,
         ),
       ).toEqual([]);
-      expect(await companies('')).toHaveLength(2);
+      expect(await companies('')).toHaveLength(3);
     });
   });
 

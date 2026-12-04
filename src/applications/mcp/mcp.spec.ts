@@ -127,6 +127,11 @@ describe('MCP endpoint', () => {
       sort: 'salary',
     });
     expect(rejected.isError).toBe(true);
+
+    const invalidFilter = await callTool(client, 'list_applications', {
+      appliedPeriod: 'last_1000d',
+    });
+    expect(invalidFilter.isError).toBe(true);
   });
 
   it('get_application returns history, links and file metadata', async () => {
