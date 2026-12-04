@@ -6,17 +6,28 @@ import {
   HttpCode,
   Param,
   Post,
+  Query,
   StreamableFile,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiTags } from '@nestjs/swagger';
-import { idParam } from '../applications.schemas.js';
+import {
+  fileQuerySchema,
+  type FileQuery,
+  idParam,
+} from '../applications.schemas.js';
 import type { ApplicationFile } from '../applications.types.js';
-import { contentDisposition } from './file-name.js';
+import {
+  contentDisposition,
+  type ContentDispositionType,
+} from './file-name.js';
 import { FilesService, type UploadedFileData } from './files.service.js';
 import { MAX_FILE_BYTES, uploadPipe } from './upload.config.js';
+
+// Only verified PDFs may be served inline; all other types must force download.
+const INLINE_CONTENT_TYPES = new Set(['application/pdf']);
 
 @ApiTags('applications')
 @Controller('applications/:applicationId/files')
@@ -53,11 +64,17 @@ export class FilesController {
     @CurrentUser('id') userId: string,
     @Param('applicationId', { schema: idParam }) applicationId: string,
     @Param('fileId', { schema: idParam }) fileId: string,
+    @Query({ schema: fileQuerySchema }) query: FileQuery,
   ): Promise<StreamableFile> {
     const file = await this.files.open(userId, applicationId, fileId);
+    const disposition: ContentDispositionType =
+      query.disposition === 'inline' &&
+      INLINE_CONTENT_TYPES.has(file.contentType)
+        ? 'inline'
+        : 'attachment';
     return new StreamableFile(file.stream, {
       type: file.contentType,
-      disposition: contentDisposition(file.fileName),
+      disposition: contentDisposition(file.fileName, disposition),
       length: file.sizeBytes,
     });
   }

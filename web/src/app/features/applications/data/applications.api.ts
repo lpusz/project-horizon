@@ -85,7 +85,12 @@ export class ApplicationsApi {
     return this.http.delete<void>(`${BASE}/${applicationId}/files/${fileId}`);
   }
 
-  fileUrl(applicationId: string, fileId: string): string {
-    return `${BASE}/${applicationId}/files/${fileId}`;
+  fileUrl(
+    applicationId: string,
+    fileId: string,
+    disposition: 'attachment' | 'inline' = 'attachment',
+  ): string {
+    const base = `${BASE}/${applicationId}/files/${fileId}`;
+    return disposition === 'inline' ? `${base}?disposition=inline` : base;
   }
 }

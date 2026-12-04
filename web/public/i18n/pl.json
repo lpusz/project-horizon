@@ -184,6 +184,7 @@
       "linkUrl": "Adres URL",
       "download": "Pobierz",
       "open": "Otwórz",
+      "openPdfInNewTab": "Otwórz {{name}} w nowej karcie",
       "emptyFiles": "Brak plików.",
       "emptyLinks": "Brak linków.",
       "fileTooLarge": "Plik jest za duży. Maksymalny rozmiar to 10 MB.",

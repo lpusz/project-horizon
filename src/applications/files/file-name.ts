@@ -16,8 +16,12 @@ export function sanitizeFileName(name: string): string {
   return cleaned.slice(0, 255) || 'file';
 }
 
-// Always `attachment`, so an uploaded file is downloaded and never rendered by the browser.
-export function contentDisposition(fileName: string): string {
+export type ContentDispositionType = 'attachment' | 'inline';
+
+export function contentDisposition(
+  fileName: string,
+  type: ContentDispositionType = 'attachment',
+): string {
   const fallback = fileName.replace(/[^\x20-\x7e]|["\\]/g, '_');
-  return `attachment; filename="${fallback}"; filename*=UTF-8''${encodeRfc5987(fileName)}`;
+  return `${type}; filename="${fallback}"; filename*=UTF-8''${encodeRfc5987(fileName)}`;
 }

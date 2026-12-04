@@ -81,3 +81,8 @@ export const listQuerySchema = z.strictObject({
 export type ListApplicationsQuery = z.output<typeof listQuerySchema>;
 
 export const idParam = z.uuid();
+
+export const fileQuerySchema = z.strictObject({
+  disposition: z.enum(['attachment', 'inline']).default('attachment'),
+});
+export type FileQuery = z.output<typeof fileQuerySchema>;

@@ -25,6 +25,15 @@ describe('contentDisposition', () => {
     expect(header).toContain("filename*=UTF-8''CV%20%C5%81ukasz.pdf");
   });
 
+  it('supports inline disposition with an ASCII fallback and an RFC 5987 name', () => {
+    const header = contentDisposition('CV — Łukasz (2026).pdf', 'inline');
+    expect(header).toMatch(/^inline;/);
+    expect(header).toContain('filename="CV _ _ukasz (2026).pdf"');
+    expect(header).toContain(
+      "filename*=UTF-8''CV%20%E2%80%94%20%C5%81ukasz%20%282026%29.pdf",
+    );
+  });
+
   it('cannot be broken out of with quotes or backslashes', () => {
     const header = contentDisposition('a"b\\c.pdf');
     expect(header.match(/filename="([^"]*)"/)?.[1]).toBe('a_b_c.pdf');

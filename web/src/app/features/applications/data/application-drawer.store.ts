@@ -138,8 +138,8 @@ export class ApplicationDrawerStore {
     return this.mutate((id) => this.api.removeFile(id, fileId));
   }
 
-  fileUrl(fileId: string): string {
-    return this.api.fileUrl(this.detailsState()?.id ?? '', fileId);
+  fileUrl(fileId: string, disposition: 'attachment' | 'inline' = 'attachment'): string {
+    return this.api.fileUrl(this.detailsState()?.id ?? '', fileId, disposition);
   }
 
   private open(id: string, mode: DrawerMode): void {
