@@ -7,6 +7,7 @@ import { envSchema } from './config/env.config.js';
 import { DatabaseModule } from './database/database.module.js';
 import { FileStorageModule } from './storage/storage.module.js';
 import { HealthModule } from './health/health.module.js';
+import { McpServerModule } from './mcp/mcp.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -20,6 +21,7 @@ import { UsersModule } from './users/users.module.js';
     AuthModule,
     ApplicationsModule,
     ApiKeysModule,
+    McpServerModule,
     // Keep last: the rate limiter must run after any authentication module added above.
     RateLimitModule,
   ],

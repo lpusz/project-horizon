@@ -13,8 +13,10 @@ Modular monolith: one NestJS app, code split by feature (vertical slices), one P
 | `src/auth` | Session cookie authentication: global deny-by-default guard, `sessions` table store, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
 | `src/storage` | `FileStorageModule`: the default `StorageDisk` (`@nestjs/storage` `LocalDisk` rooted at `UPLOADS_DIR`), injected by features that keep files |
 | `src/applications` | The recruitment applications aggregate: `applications` table and its history entries, links and file attachments (`history/`, `links/`, `files/` subfolders share one module). List with search and sorting, CRUD, per-user isolation via composite owner foreign keys |
-| `src/rate-limit` | Global throttler guard, configured from env |
-| `src/app.setup.ts` | `configureApp`: `/api` global prefix, helmet, CORS, validation pipe, shutdown hooks; Swagger helpers |
+| `src/api-keys` | `api_keys` table and key management for signed-in sessions (`GET/POST/DELETE /api/api-keys`); keys are stored as SHA-256 hashes |
+| `src/mcp` | `McpServerModule`: the MCP endpoint `POST /api/mcp` (`@nestjs/mcp`, Streamable HTTP, stateless). Opened only by an API key (`ApiKeyRoute()` in `src/auth/api-key.provider.ts`), never by a session; browser origins limited to localhost plus `CORS_ORIGINS`. Tools live in the feature that owns the data (`src/applications/mcp/`) and call its service, so they are owner-scoped like REST |
+| `src/rate-limit` | Global throttler guard, configured from env; counts HTTP requests only (an MCP tool call is counted through its POST) |
+| `src/app.setup.ts` | `configureApp`: `/api` global prefix, helmet, JSON body limits (16 MB for `/api/mcp`, 512 kB elsewhere), CORS, validation pipe, shutdown hooks; Swagger helpers |
 | `web/` | Angular SPA (standalone, signals, Tailwind + DaisyUI, Transloco i18n); its own `package.json`, excluded from root tooling (ADR 0007) |
 | `src/<feature>/` | Business features: module, controller, service, repository, schema, Zod schemas, tests |
 
@@ -50,6 +52,6 @@ Request -> helmet/CORS -> authentication guard -> throttler guard -> validation 
 | `uploads` volume | none | mounted at `/data/uploads` in `app` only |
 | `migrate` (one-shot) | none | runs before `app`, then exits |
 
-Routes are private unless marked `@Public()` (health, ready, login). The SPA guards `/` and `/status` and sends guests to `/login`.
+Routes are private unless marked `@Public()` (health, ready, login). An API key is accepted only on `@ApiKeyRoute()` routes (`/api/mcp`); everywhere else it counts as no credentials. The SPA guards `/` and `/status` and sends guests to `/login`.
 
 Setup and hardening: [`deployment.md`](deployment.md). Decisions and their reasons: `docs/adr/`.

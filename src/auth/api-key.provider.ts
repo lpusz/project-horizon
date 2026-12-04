@@ -9,6 +9,7 @@ import {
 import {
   applyDecorators,
   Injectable,
+  Logger,
   SetMetadata,
   type ExecutionContext,
 } from '@nestjs/common';
@@ -22,6 +23,8 @@ const API_KEY_ROUTE = 'horizon:api-key-route';
 
 @Injectable()
 export class ApiKeyAuth extends ApiKeyProvider<AuthUser> {
+  private readonly logger = new Logger(ApiKeyAuth.name);
+
   constructor(
     private readonly apiKeys: ApiKeysService,
     private readonly users: UsersService,
@@ -46,14 +49,35 @@ export class ApiKeyAuth extends ApiKeyProvider<AuthUser> {
   ): Promise<AuthenticationResult<AuthUser, ApiKeySession> | null> {
     // An agent's key must never reach the REST API (deleting included): everywhere but
     // @ApiKeyRoute() it counts as no credentials, so the request needs a session.
-    const keyRoute = this.reflector.getAllAndOverride<boolean | undefined>(
-      API_KEY_ROUTE,
-      [context.getHandler(), context.getClass()],
-    );
-    if (keyRoute !== true) return null;
+    if (!this.isKeyRoute(context)) return null;
     const result = await super.authenticate(context);
-    if (result?.session) await this.apiKeys.markUsed(result.session.keyId);
+    if (result?.session) this.recordUse(result.session.keyId);
     return result;
+  }
+
+  // REST routes need a session: a Bearer challenge there would point clients at the wrong credentials.
+  override challenge(context?: ExecutionContext): string {
+    return context && this.isKeyRoute(context) ? super.challenge() : '';
+  }
+
+  private isKeyRoute(context: ExecutionContext): boolean {
+    return (
+      this.reflector.getAllAndOverride<boolean | undefined>(API_KEY_ROUTE, [
+        context.getHandler(),
+        context.getClass(),
+      ]) === true
+    );
+  }
+
+  // lastUsedAt is informational: a failed write must not refuse a valid key, nor slow the call.
+  private recordUse(keyId: string): void {
+    this.apiKeys.markUsed(keyId).catch((error: unknown) => {
+      this.logger.warn({
+        message: 'Could not record API key use',
+        keyId,
+        error: error instanceof Error ? error.message : 'unknown',
+      });
+    });
   }
 }
 

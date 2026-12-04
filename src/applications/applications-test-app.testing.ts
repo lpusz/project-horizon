@@ -1,3 +1,7 @@
+import {
+  Client,
+  StreamableHTTPClientTransport,
+} from '@modelcontextprotocol/client';
 import { PasswordHasher } from '@nestjs/authentication';
 import type { DynamicModule, Type } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -14,12 +18,16 @@ import {
   insertTestUser,
   type TestDatabase,
 } from '../database/test-database.testing.js';
+import { McpServerModule } from '../mcp/mcp.module.js';
 import { UsersRepository } from '../users/users.repository.js';
 import { UsersService } from '../users/users.service.js';
 import type { AuthUser } from '../users/users.types.js';
 import { ApplicationsModule } from './applications.module.js';
 
 type TestUserName = 'alice' | 'bob';
+
+// A self-hosted instance's own domain, as CORS_ORIGINS would list it.
+export const TEST_CORS_ORIGIN = 'https://horizon.example.com';
 
 export type ApplicationsTestApp = {
   app: NestExpressApplication;
@@ -31,6 +39,11 @@ export type ApplicationsTestApp = {
   login: (name: TestUserName) => Promise<string>;
   // Creates a key through the real POST /api-keys and returns the whole key.
   createApiKey: (cookie: string, name?: string) => Promise<string>;
+  // An MCP client over real HTTP to /api/mcp, so the body parser and the guard are in the loop.
+  connectMcp: (
+    key?: string,
+    headers?: Record<string, string>,
+  ) => Promise<Client>;
   // From now on the user counts as inactive, as after deactivating the account.
   deactivate: (name: TestUserName) => void;
   call: (
@@ -90,13 +103,16 @@ function testingModule(
       ConfigModule.forRoot({
         isGlobal: true,
         ignoreEnvFile: true,
-        load: [() => ({ COOKIE_SECURE: false, CORS_ORIGINS: [] })],
+        load: [
+          () => ({ COOKIE_SECURE: false, CORS_ORIGINS: [TEST_CORS_ORIGIN] }),
+        ],
       }),
       databaseModule(database),
       StorageModule.forRoot({ disks: { default: disk } }),
       AuthModule,
       ApiKeysModule,
       ApplicationsModule,
+      McpServerModule,
       ...extraImports,
     ],
   })
@@ -142,7 +158,7 @@ function fakeUsersService(
 
 function httpClient(
   base: string,
-): Pick<ApplicationsTestApp, 'login' | 'createApiKey' | 'call'> {
+): Pick<ApplicationsTestApp, 'login' | 'createApiKey' | 'call' | 'connectMcp'> {
   const call: ApplicationsTestApp['call'] = (
     cookie,
     method,
@@ -175,7 +191,26 @@ function httpClient(
       return ((await res.json()) as { key: string }).key;
     },
     call,
+    connectMcp: (key, headers) => connectMcp(base, key, headers),
   };
+}
+
+async function connectMcp(
+  base: string,
+  key?: string,
+  headers: Record<string, string> = {},
+): Promise<Client> {
+  const transport = new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {
+    requestInit: {
+      headers: {
+        ...headers,
+        ...(key ? { authorization: `Bearer ${key}` } : {}),
+      },
+    },
+  });
+  const client = new Client({ name: 'horizon-test', version: '0.0.0' });
+  await client.connect(transport);
+  return client;
 }
 
 async function createUser(

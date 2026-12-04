@@ -7,6 +7,7 @@ import {
 } from '../applications/applications-test-app.testing.js';
 import { ApiKeyRoute } from '../auth/api-key.provider.js';
 import { apiKeys } from './api-keys.schema.js';
+import { ApiKeysService } from './api-keys.service.js';
 import type { ApiKeySummary } from './api-keys.types.js';
 
 // Stands in for /api/mcp: the only kind of route an API key may open.
@@ -233,6 +234,34 @@ describe('ApiKeysController', () => {
         )
       ).status,
     ).toBe(401);
+  });
+
+  it('sends the Bearer challenge only on @ApiKeyRoute() routes', async () => {
+    const rest = await t.call(undefined, 'GET', '/applications');
+    expect(rest.status).toBe(401);
+    expect(rest.headers.get('www-authenticate')).toBeNull();
+
+    const probe = await t.call(undefined, 'GET', '/key-probe');
+    expect(probe.status).toBe(401);
+    expect(probe.headers.get('www-authenticate')).toBe('Bearer realm="mcp"');
+  });
+
+  it('a failing lastUsedAt write does not refuse the key', async () => {
+    const key = await t.createApiKey(alice, 'flaky store');
+    const markUsed = vi
+      .spyOn(t.app.get(ApiKeysService), 'markUsed')
+      .mockRejectedValueOnce(new Error('database unavailable'));
+
+    const res = await t.call(
+      undefined,
+      'GET',
+      '/key-probe',
+      undefined,
+      bearer(key),
+    );
+    expect(res.status).toBe(200);
+    expect(markUsed).toHaveBeenCalledOnce();
+    markUsed.mockRestore();
   });
 
   it('an @ApiKeyRoute() route refuses a session cookie, a revoked key and a deactivated user', async () => {
