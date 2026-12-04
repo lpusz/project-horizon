@@ -10,7 +10,7 @@
     </button>
   </header>
 
-  <div class="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
+  <div class="min-h-0 flex-1 space-y-6 overscroll-contain overflow-y-auto px-6 py-5">
     <form id="application-form" class="space-y-6" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     @if (error()) {
       <div role="alert" aria-live="polite" class="alert alert-error alert-soft text-sm">{{ t('applications.form.saveError') }}</div>
