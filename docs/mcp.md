@@ -8,7 +8,9 @@ The endpoint is opened only by an API key. A session cookie does not work on it,
 
 Keys are managed by a signed-in user (an API key cannot create or revoke keys). The key is shown once, in the response that creates it; only its SHA-256 hash is stored. Keys start with `hrz_`, so you can register that prefix with a secret scanner.
 
-Against the default Compose stack (see below for reaching it):
+In the web app: sign in, open **Klucze API** in the top bar, choose **Wygeneruj nowy klucz**, name the key (for example the client or machine that will use it) and copy it. The key is shown once; after you press **Gotowe** it cannot be displayed again, only its prefix stays in the list.
+
+Alternatively, over REST against the default Compose stack (see below for reaching it):
 
 ```bash
 curl -s -c cookies.txt -H 'Content-Type: application/json' \
@@ -18,7 +20,7 @@ curl -s -b cookies.txt -H 'Content-Type: application/json' \
   -d '{"name":"my laptop"}' http://localhost:8080/api/api-keys
 ```
 
-The reply holds `key` (copy it now) and `apiKey` (id, name, dates). `GET /api/api-keys` lists your keys without the secret.
+The reply holds `key` (copy it now) and `apiKey` (id, name, dates). `GET /api/api-keys` lists your keys without the secret. A user can hold at most 20 keys.
 
 ## 2. Reach the instance
 
@@ -73,4 +75,4 @@ There are no delete tools: an assistant can add and change data but cannot remov
 
 ## Revoking a key
 
-Delete it with `DELETE /api/api-keys/<id>` while signed in (the id is in the `apiKey` object and in the list). Deleting revokes it immediately. Create a separate key per client so you can revoke one without touching the others.
+In the web app, open **Klucze API** and press **Unieważnij** next to the key, then confirm. Over REST, send `DELETE /api/api-keys/<id>` while signed in (the id is in the `apiKey` object and in the list). Either way, revoking takes effect immediately. Create a separate key per client so you can revoke one without touching the others.
