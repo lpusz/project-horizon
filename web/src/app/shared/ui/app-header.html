@@ -75,6 +75,30 @@
                 <span>{{ t('common.apiKeys') }}</span>
               </a>
             </li>
+            <li role="none">
+              <button
+                type="button"
+                role="menuitem"
+                class="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm"
+                (click)="openExportDialog()"
+              >
+                <svg
+                  class="size-4 shrink-0"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M10 3.5v9m0 0-3-3m3 3 3-3M4 13.5v1.5a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span>{{ t('common.exportData') }}</span>
+              </button>
+            </li>
           </ul>
         }
       </div>
@@ -88,3 +112,7 @@
     </button>
   </div>
 </header>
+
+@if (exportDialogOpen()) {
+  <app-export-data-dialog (closed)="closeExportDialog()" />
+}

@@ -5,6 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import pl from '../../../../public/i18n/pl.json';
 import { AuthService } from '../../core/auth/auth.service';
+import { ExportApi } from '../../core/export/export.api';
 import { AppHeader } from './app-header';
 
 @Component({ template: '' })
@@ -50,6 +51,10 @@ describe('AppHeader', () => {
           { path: 'other', component: DummyRoute },
         ]),
         { provide: AuthService, useValue: auth },
+        {
+          provide: ExportApi,
+          useValue: { downloadBackup: vi.fn(), saveBlob: vi.fn() },
+        },
       ],
     }).compileComponents();
   });
@@ -155,6 +160,33 @@ describe('AppHeader', () => {
 
     const apiKeysItem = menu()?.querySelector('a[role="menuitem"][href="/settings/api-keys"]');
     expect(apiKeysItem?.classList.contains('bg-base-200')).toBe(true);
+  });
+
+  it('shows Eksportuj dane directly below Klucze API and opens the export dialog', async () => {
+    await render();
+    const trigger = menuTrigger()!;
+    trigger.click();
+    await fixture.whenStable();
+
+    const items = Array.from(menu()?.querySelectorAll('[role="menuitem"]') ?? []).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(items).toEqual(['Klucze API', 'Eksportuj dane']);
+
+    const exportBtn = menu()?.querySelector(
+      'button[role="menuitem"]',
+    ) as HTMLButtonElement | null;
+    exportBtn!.click();
+    await fixture.whenStable();
+
+    expect(menu()).toBeNull();
+    expect(host.querySelector('app-export-data-dialog')).toBeTruthy();
+
+    button('Anuluj').click();
+    await fixture.whenStable();
+
+    expect(host.querySelector('app-export-data-dialog')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('logout navigates to /login', async () => {
