@@ -8,5 +8,10 @@ export const routes: Routes = [
   { path: '', component: ApplicationsPage, canActivate: [authGuard] },
   { path: 'login', component: LoginPage, canActivate: [guestGuard] },
   { path: 'status', component: StatusPage, canActivate: [authGuard] },
+  {
+    path: 'settings/api-keys',
+    loadComponent: () => import('./features/api-keys/api-keys-page').then((m) => m.ApiKeysPage),
+    canActivate: [authGuard],
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -11,7 +11,8 @@
     "close": "Zamknij",
     "retry": "Spróbuj ponownie",
     "add": "Dodaj",
-    "empty": "—"
+    "empty": "—",
+    "apiKeys": "Klucze API"
   },
   "status": {
     "subtitle": "Stan komponentów systemu",
@@ -198,6 +199,50 @@
       "message": "Zmiany w formularzu zostaną utracone.",
       "confirm": "Odrzuć zmiany",
       "keep": "Wróć do edycji"
+    }
+  },
+  "apiKeys": {
+    "title": "Klucze API",
+    "description": "Łącz zewnętrzne narzędzia i asystentów AI przez MCP.",
+    "generate": "Wygeneruj nowy klucz",
+    "back": "Aplikacje",
+    "loading": "Ładowanie kluczy…",
+    "columns": {
+      "name": "Nazwa klucza",
+      "prefix": "Prefiks",
+      "createdAt": "Utworzono",
+      "lastUsedAt": "Ostatnie użycie"
+    },
+    "never": "Nigdy",
+    "revoke": "Unieważnij",
+    "empty": {
+      "title": "Nie masz jeszcze kluczy API",
+      "description": "Wygeneruj pierwszy klucz, aby podłączyć asystenta AI przez MCP."
+    },
+    "form": {
+      "name": "Nazwa klucza",
+      "placeholder": "np. Claude Code — laptop",
+      "submit": "Generuj",
+      "required": "Pole jest wymagane",
+      "limit": "Osiągnięto limit 20 kluczy. Unieważnij nieużywany klucz.",
+      "error": "Nie udało się wygenerować klucza. Spróbuj ponownie."
+    },
+    "secret": {
+      "warning": "Zapisz ten klucz teraz — ze względów bezpieczeństwa nie zostanie wyświetlony ponownie.",
+      "keyLabel": "Wygenerowany klucz API",
+      "copy": "Kopiuj klucz",
+      "copied": "Skopiowano",
+      "done": "Gotowe",
+      "howTo": "Jak podłączyć klienta MCP"
+    },
+    "revokeDialog": {
+      "title": "Unieważnić klucz?",
+      "message": "Klucz „{{name}}” przestanie działać od razu — podłączone narzędzia natychmiast utracą dostęp.",
+      "error": "Nie udało się unieważnić klucza. Spróbuj ponownie."
+    },
+    "error": {
+      "title": "Nie udało się wczytać kluczy",
+      "description": "Sprawdź połączenie i spróbuj ponownie."
     }
   }
 }

@@ -1,0 +1,40 @@
+<header
+  class="border-base-300 flex items-center justify-between border-b px-6 py-3"
+  *transloco="let t"
+>
+  <a routerLink="/" class="text-[15px] font-medium">{{ t('common.brand') }}</a>
+  <div class="flex items-center gap-3">
+    @if (username(); as name) {
+      <span
+        class="text-base-content/65 text-sm"
+        [attr.aria-label]="t('common.signedInAs', { username: name })"
+        >{{ name }}</span
+      >
+    }
+    <a routerLink="/settings/api-keys" class="btn btn-ghost btn-sm font-medium">
+      <svg
+        class="size-4"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <circle cx="7" cy="13" r="3.5" />
+        <path
+          d="M9.5 10.5 16 4m-2 2 2 2m-4 0 1.5 1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ t('common.apiKeys') }}
+    </a>
+    <button
+      type="button"
+      class="btn btn-outline btn-sm border-base-300 font-medium"
+      (click)="logout()"
+    >
+      {{ t('common.logout') }}
+    </button>
+  </div>
+</header>

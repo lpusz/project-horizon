@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import pl from '../../../../public/i18n/pl.json';
@@ -158,28 +158,5 @@ describe('ApplicationsPage', () => {
         'Nie udało się usunąć aplikacji.',
       );
     });
-  });
-
-  it('shows the signed-in username next to Wyloguj', async () => {
-    await render();
-    const name = host.querySelector('[aria-label="Zalogowano jako alice"]');
-    expect(name?.textContent?.trim()).toBe('alice');
-    expect(name?.parentElement).toBe(button('Wyloguj').parentElement);
-  });
-
-  it('shows no name when there is no user', async () => {
-    user.set(null);
-    await render();
-    expect(host.querySelector('[aria-label^="Zalogowano jako"]')).toBeNull();
-    expect(button('Wyloguj')).toBeTruthy();
-  });
-
-  it('Wyloguj logs out and navigates to /login', async () => {
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    await render();
-    button('Wyloguj').click();
-    await fixture.whenStable();
-    expect(auth.logout).toHaveBeenCalledTimes(1);
-    expect(navigate).toHaveBeenCalledWith('/login');
   });
 });

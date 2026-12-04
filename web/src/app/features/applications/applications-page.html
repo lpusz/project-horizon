@@ -1,21 +1,26 @@
 <div class="bg-base-100 flex min-h-screen flex-col" *transloco="let t">
-  <header class="border-base-300 flex items-center justify-between border-b px-6 py-3">
-    <span class="text-[15px] font-medium">{{ t('common.brand') }}</span>
-    <div class="flex items-center gap-3">
-      @if (username(); as name) {
-        <span class="text-base-content/65 text-sm" [attr.aria-label]="t('common.signedInAs', { username: name })">{{ name }}</span>
-      }
-      <button type="button" class="btn btn-outline btn-sm border-base-300 font-medium" (click)="logout()">
-        {{ t('common.logout') }}
-      </button>
-    </div>
-  </header>
+  <app-header />
 
   <main class="mx-auto w-full max-w-7xl flex-1 px-6 pt-4 pb-10">
     <div role="tablist" class="tabs tabs-border" [attr.aria-label]="t('applications.views.label')">
-      <button type="button" role="tab" class="tab tab-active gap-2 font-medium" aria-selected="true">
-        <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M7 5h10M7 10h10M7 15h10M3.5 5h.01M3.5 10h.01M3.5 15h.01" stroke-linecap="round" />
+      <button
+        type="button"
+        role="tab"
+        class="tab tab-active gap-2 font-medium"
+        aria-selected="true"
+      >
+        <svg
+          class="size-4"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path
+            d="M7 5h10M7 10h10M7 15h10M3.5 5h.01M3.5 10h.01M3.5 15h.01"
+            stroke-linecap="round"
+          />
         </svg>
         {{ t('applications.views.list') }}
       </button>
@@ -43,9 +48,15 @@
       }
       @case ('error') {
         <div class="flex flex-col items-center gap-3 py-16 text-center" role="alert">
-          <h2 class="text-lg font-semibold tracking-tight">{{ t('applications.list.error.title') }}</h2>
+          <h2 class="text-lg font-semibold tracking-tight">
+            {{ t('applications.list.error.title') }}
+          </h2>
           <p class="text-base-content/65 text-sm">{{ t('applications.list.error.description') }}</p>
-          <button type="button" class="btn btn-outline btn-sm border-base-300 font-medium" (click)="store.reload()">
+          <button
+            type="button"
+            class="btn btn-outline btn-sm border-base-300 font-medium"
+            (click)="store.reload()"
+          >
             {{ t('common.retry') }}
           </button>
         </div>
@@ -53,16 +64,30 @@
       @default {
         @if (store.isEmpty()) {
           <div class="flex flex-col items-center gap-3 py-16 text-center">
-            <h2 class="text-lg font-semibold tracking-tight">{{ t('applications.list.empty.title') }}</h2>
-            <p class="text-base-content/65 max-w-sm text-sm">{{ t('applications.list.empty.description') }}</p>
-            <button type="button" class="btn btn-primary btn-sm font-medium" (click)="drawer.openCreate()">
+            <h2 class="text-lg font-semibold tracking-tight">
+              {{ t('applications.list.empty.title') }}
+            </h2>
+            <p class="text-base-content/65 max-w-sm text-sm">
+              {{ t('applications.list.empty.description') }}
+            </p>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm font-medium"
+              (click)="drawer.openCreate()"
+            >
               {{ t('applications.list.empty.action') }}
             </button>
           </div>
         } @else if (store.hasNoResults()) {
           <div class="flex flex-col items-center gap-3 py-16 text-center">
-            <h2 class="text-lg font-semibold tracking-tight">{{ t('applications.list.noResults.title') }}</h2>
-            <button type="button" class="btn btn-outline btn-sm border-base-300 font-medium" (click)="store.clearQuery()">
+            <h2 class="text-lg font-semibold tracking-tight">
+              {{ t('applications.list.noResults.title') }}
+            </h2>
+            <button
+              type="button"
+              class="btn btn-outline btn-sm border-base-300 font-medium"
+              (click)="store.clearQuery()"
+            >
               {{ t('applications.list.noResults.action') }}
             </button>
           </div>
@@ -86,7 +111,9 @@
   @if (deleteTarget(); as target) {
     <app-confirm-dialog
       [title]="t('applications.delete.title')"
-      [message]="t('applications.delete.message', { position: target.position, company: target.company })"
+      [message]="
+        t('applications.delete.message', { position: target.position, company: target.company })
+      "
       [confirmLabel]="t('common.delete')"
       [error]="deleteFailed() ? t('applications.delete.error') : ''"
       [danger]="true"
