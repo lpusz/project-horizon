@@ -14,7 +14,7 @@ Modular monolith: one NestJS app, code split by feature (vertical slices), one P
 | `src/storage` | `FileStorageModule`: the default `StorageDisk` (`@nestjs/storage` `LocalDisk` rooted at `UPLOADS_DIR`), injected by features that keep files |
 | `src/applications` | The recruitment applications aggregate: `applications` table and its history entries, links and file attachments (`history/`, `links/`, `files/` subfolders share one module). List with search and sorting, CRUD, per-user isolation via composite owner foreign keys |
 | `src/api-keys` | `api_keys` table and key management for signed-in sessions (`GET/POST/DELETE /api/api-keys`); keys are stored as SHA-256 hashes |
-| `src/mcp` | `McpServerModule`: the MCP endpoint `POST /api/mcp` (`@nestjs/mcp`, Streamable HTTP, stateless). Opened only by an API key (`ApiKeyRoute()` in `src/auth/api-key.provider.ts`), never by a session; browser origins limited to localhost plus `CORS_ORIGINS`. Tools live in the feature that owns the data (`src/applications/mcp/`) and call its service, so they are owner-scoped like REST |
+| `src/mcp` | `McpServerModule`: the MCP endpoint `POST /api/mcp` (`@nestjs/mcp`, Streamable HTTP, stateless). Opened only by an API key (`ApiKeyRoute()` in `src/auth/api-key.provider.ts`), never by a session; browser origins limited to localhost plus `CORS_ORIGINS`. Tools live in the feature that owns the data (`src/applications/mcp/`) and call its service, so they are owner-scoped like REST. Setup: [`mcp.md`](mcp.md) |
 | `src/rate-limit` | Global throttler guard, configured from env; counts HTTP requests only (an MCP tool call is counted through its POST) |
 | `src/app.setup.ts` | `configureApp`: `/api` global prefix, helmet, JSON body limits (16 MB for `/api/mcp`, 512 kB elsewhere), CORS, validation pipe, shutdown hooks; Swagger helpers |
 | `web/` | Angular SPA (standalone, signals, Tailwind + DaisyUI, Transloco i18n); its own `package.json`, excluded from root tooling (ADR 0007) |
@@ -40,6 +40,8 @@ All API routes live under the `/api` prefix.
 ## Data flow
 
 Request -> helmet/CORS -> authentication guard -> throttler guard -> validation pipe -> controller -> service -> repository -> PostgreSQL.
+
+An API key authenticates `/api/mcp` only; MCP tool calls go through the same services as REST (`src/applications/mcp/` -> `ApplicationsService`).
 
 ## Runtime topology
 
