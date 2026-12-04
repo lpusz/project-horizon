@@ -12,7 +12,9 @@
     "retry": "Spróbuj ponownie",
     "add": "Dodaj",
     "empty": "—",
-    "apiKeys": "Klucze API"
+    "apiKeys": "Klucze API",
+    "userMenu": "Menu użytkownika {{username}}",
+    "accountMenu": "Menu konta"
   },
   "status": {
     "subtitle": "Stan komponentów systemu",
