@@ -19,7 +19,7 @@ import { ApiKeysService } from '../api-keys/api-keys.service.js';
 import { UsersService } from '../users/users.service.js';
 import type { AuthUser } from '../users/users.types.js';
 
-const API_KEY_ROUTE = 'horizon:api-key-route';
+export const API_KEY_ROUTE = 'horizon:api-key-route';
 
 @Injectable()
 export class ApiKeyAuth extends ApiKeyProvider<AuthUser> {

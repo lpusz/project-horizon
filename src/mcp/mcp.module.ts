@@ -2,6 +2,7 @@ import { localhostAllowedOrigins } from '@modelcontextprotocol/server';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { McpModule } from '@nestjs/mcp';
+import { ApiExcludeController } from '@nestjs/swagger';
 import { ApiKeyRoute } from '../auth/api-key.provider.js';
 import type { Env } from '../config/env.config.js';
 
@@ -19,7 +20,8 @@ const originHostname = (origin: string) =>
   imports: [
     McpModule.forRootAsync({
       // The endpoint itself is an @ApiKeyRoute(): only an API key opens it, never a session cookie.
-      decorators: [ApiKeyRoute()],
+      // It is not a REST route, so the OpenAPI contract must not list it.
+      decorators: [ApiKeyRoute(), ApiExcludeController()],
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
         name: 'project-horizon',

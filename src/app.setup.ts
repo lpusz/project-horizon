@@ -13,7 +13,8 @@ export function configureApp(app: NestExpressApplication) {
   app.setGlobalPrefix('api');
   app.use(helmet());
   // Must come first: the parser below skips a body that is already parsed. An agent sends a
-  // 10 MB attachment as base64 (about 13.4 MB), so only /api/mcp gets the larger limit.
+  // 10 MB attachment as base64 (about 13.4 MB), so only /api/mcp gets the larger limit, and
+  // only with a Bearer token: an unauthenticated caller must not make the server parse 16 MB.
   app.useBodyParser('json', { limit: '16mb', type: isMcpJsonRequest });
   // Two Markdown fields of up to 50 000 characters each outgrow Express's 100 kB default.
   app.useBodyParser('json', { limit: '512kb' });
@@ -25,7 +26,12 @@ export function configureApp(app: NestExpressApplication) {
 function isMcpJsonRequest(req: IncomingMessage): boolean {
   const path = req.url?.split('?')[0];
   const type = req.headers['content-type'] ?? '';
-  return path === '/api/mcp' && /^application\/json\b/i.test(type);
+  const authorization = req.headers.authorization ?? '';
+  return (
+    path === '/api/mcp' &&
+    /^application\/json\b/i.test(type) &&
+    authorization.startsWith('Bearer ')
+  );
 }
 
 export function createOpenApiDocument(app: INestApplication) {

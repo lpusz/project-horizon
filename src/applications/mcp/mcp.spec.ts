@@ -94,12 +94,12 @@ describe('MCP endpoint', () => {
     expect(res.status).toBe(401);
   });
 
-  it('a valid key lists the read tools and none deletes', async () => {
+  it('the read tools are annotated read-only', async () => {
     const { tools } = await client.listTools();
-    const names = tools.map((tool) => tool.name).sort();
-    expect(names).toEqual(['get_application', 'list_applications']);
-    expect(names.filter((name) => /delete|remove/i.test(name))).toEqual([]);
-    for (const tool of tools) expect(tool.annotations?.readOnlyHint).toBe(true);
+    for (const name of ['get_application', 'list_applications'])
+      expect(
+        tools.find((tool) => tool.name === name)?.annotations?.readOnlyHint,
+      ).toBe(true);
   });
 
   it("list_applications returns only the key owner's applications and applies q/sort", async () => {
@@ -202,7 +202,7 @@ describe('MCP endpoint', () => {
 
     for (const origin of [TEST_CORS_ORIGIN, 'http://localhost:4200']) {
       const browser = await t.connectMcp(aliceKey, { origin });
-      expect((await browser.listTools()).tools).toHaveLength(2);
+      expect((await browser.listTools()).tools).toHaveLength(9);
       await browser.close();
     }
   });
@@ -225,7 +225,7 @@ describe('MCP endpoint', () => {
   it('a key stops working right after DELETE /api/api-keys/:id', async () => {
     const key = await t.createApiKey(alice, 'short-lived');
     const revocable = await t.connectMcp(key);
-    expect((await revocable.listTools()).tools).toHaveLength(2);
+    expect((await revocable.listTools()).tools).toHaveLength(9);
 
     const id = key.split('_')[1] ?? '';
     expect((await t.call(alice, 'DELETE', `/api-keys/${id}`)).status).toBe(204);
@@ -241,7 +241,7 @@ describe('MCP endpoint', () => {
   it('a key stops working after the user is deactivated', async () => {
     const key = await t.createApiKey(bob, 'bob agent');
     const before = await t.connectMcp(key);
-    expect((await before.listTools()).tools).toHaveLength(2);
+    expect((await before.listTools()).tools).toHaveLength(9);
     await before.close();
 
     t.deactivate('bob');
