@@ -136,4 +136,36 @@ describe('ApplicationDrawerStore', () => {
     expect(store.details()?.history).toHaveLength(1);
     expect(store.changes()).toBe(1);
   });
+
+  describe('refresh', () => {
+    it('in view mode replaces the details without a loading state', () => {
+      store.openView('a1');
+      api.get.mockReturnValue(of({ ...details(), notes: 'fresh' }));
+      store.refresh();
+      expect(store.details()?.notes).toBe('fresh');
+      expect(store.state()).toBe('ready');
+    });
+
+    it('in edit or create mode sends no request', () => {
+      store.openEdit('a1');
+      api.get.mockClear();
+      store.refresh();
+      expect(api.get).not.toHaveBeenCalled();
+      store.openCreate();
+      store.refresh();
+      expect(api.get).not.toHaveBeenCalled();
+      store.close();
+      store.refresh();
+      expect(api.get).not.toHaveBeenCalled();
+    });
+
+    it('a failed refresh keeps the shown details', () => {
+      store.openView('a1');
+      api.get.mockReturnValue(throwError(() => new Error('down')));
+      store.refresh();
+      expect(store.details()?.id).toBe('a1');
+      expect(store.state()).toBe('ready');
+      expect(store.mode()).toBe('view');
+    });
+  });
 });

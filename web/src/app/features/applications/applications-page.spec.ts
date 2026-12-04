@@ -2,9 +2,10 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import pl from '../../../../public/i18n/pl.json';
 import { AuthService } from '../../core/auth/auth.service';
+import { ApplicationDrawerStore } from './data/application-drawer.store';
 import { ApplicationsApi } from './data/applications.api';
 import { ApplicationSummary } from './data/applications.types';
 import { ApplicationsPage } from './applications-page';
@@ -18,6 +19,27 @@ const row = (id: string, company: string, position: string): ApplicationSummary 
   engagement: 'high',
   updatedAt: '2026-01-05T10:00:00.000Z',
 });
+
+const fullDetails = {
+  id: '1',
+  company: 'Acme Corp',
+  position: 'Backend Developer',
+  appliedOn: '2026-01-05',
+  status: 'in_progress',
+  engagement: 'high',
+  positionCategory: null,
+  salary: null,
+  employmentTypes: [],
+  workModes: [],
+  jobUrl: null,
+  jobDescription: '',
+  notes: '',
+  createdAt: '2026-01-05T10:00:00.000Z',
+  updatedAt: '2026-01-05T10:00:00.000Z',
+  history: [],
+  links: [],
+  files: [],
+};
 
 describe('ApplicationsPage', () => {
   const user = signal<{ username: string } | null>({ username: 'alice' });
@@ -157,6 +179,67 @@ describe('ApplicationsPage', () => {
       expect(host.querySelector('[role="alertdialog"]')?.textContent).toContain(
         'Nie udało się usunąć aplikacji.',
       );
+    });
+  });
+
+  describe('refreshing', () => {
+    const refreshButton = () =>
+      host.querySelector('button[aria-label="Odśwież listę"]') as HTMLButtonElement;
+
+    beforeEach(() => {
+      api.list.mockReturnValue(of([row('1', 'Acme Corp', 'Backend Developer')]));
+    });
+
+    it('the refresh button reloads, spins and is disabled while refreshing', async () => {
+      await render();
+      expect(refreshButton().title).toBe('Odśwież listę');
+      const pending = new Subject<ApplicationSummary[]>();
+      api.list.mockReturnValue(pending);
+      api.list.mockClear();
+      refreshButton().click();
+      await fixture.whenStable();
+      expect(api.list).toHaveBeenCalledTimes(1);
+      expect(refreshButton().disabled).toBe(true);
+      expect(refreshButton().querySelector('svg')?.classList).toContain('animate-spin');
+      expect(host.querySelector('.skeleton')).toBeNull();
+      expect(text()).toContain('Backend Developer');
+
+      pending.next([row('2', 'Globex', 'Data Engineer')]);
+      pending.complete();
+      await fixture.whenStable();
+      expect(refreshButton().disabled).toBe(false);
+      expect(text()).toContain('Data Engineer');
+    });
+
+    it('refreshes the open drawer details in view mode', async () => {
+      api.get.mockReturnValue(of(fullDetails));
+      await render();
+      const drawer = fixture.debugElement.injector.get(ApplicationDrawerStore);
+      drawer.openView('1');
+      await fixture.whenStable();
+      api.get.mockClear();
+      refreshButton().click();
+      await fixture.whenStable();
+      expect(api.get).toHaveBeenCalledWith('1');
+    });
+
+    it('with the drawer in edit mode keeps the typed value', async () => {
+      api.get.mockReturnValue(of(fullDetails));
+      await render();
+      const drawer = fixture.debugElement.injector.get(ApplicationDrawerStore);
+      drawer.openEdit('1');
+      await fixture.whenStable();
+      const company = host.querySelector('#company') as HTMLInputElement;
+      company.value = 'Typed Inc';
+      company.dispatchEvent(new Event('input'));
+      api.get.mockClear();
+
+      refreshButton().click();
+      await fixture.whenStable();
+
+      expect(api.get).not.toHaveBeenCalled();
+      expect(drawer.mode()).toBe('edit');
+      expect((host.querySelector('#company') as HTMLInputElement).value).toBe('Typed Inc');
     });
   });
 });

@@ -55,7 +55,8 @@
       "sortLabel": "Sortuj według",
       "orderAsc": "Rosnąco",
       "orderDesc": "Malejąco",
-      "orderToggle": "Zmień kierunek sortowania"
+      "orderToggle": "Zmień kierunek sortowania",
+      "refresh": "Odśwież listę"
     },
     "sort": {
       "appliedOn": "Data aplikacji",

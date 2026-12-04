@@ -24,6 +24,7 @@ export class ApplicationsStore {
   private readonly itemList = signal<ApplicationSummary[]>([]);
   private readonly listState = signal<ListState>('loading');
   private readonly loadedQuery = signal('');
+  private readonly refreshingState = signal(false);
 
   private readonly typing = new Subject<void>();
   private readonly requests = new Subject<ListParams>();
@@ -32,6 +33,7 @@ export class ApplicationsStore {
   readonly sort = this.sortState.asReadonly();
   readonly items = this.itemList.asReadonly();
   readonly state = this.listState.asReadonly();
+  readonly refreshing = this.refreshingState.asReadonly();
 
   // Judged by the phrase the shown list was loaded with, not the one being typed.
   readonly isEmpty = computed(
@@ -52,6 +54,8 @@ export class ApplicationsStore {
         takeUntilDestroyed(destroyRef),
       )
       .subscribe((result) => {
+        // switchMap drops superseded requests, so any result that arrives is the latest one.
+        this.refreshingState.set(false);
         if (!result.ok) {
           this.listState.set('error');
           return;
@@ -97,6 +101,12 @@ export class ApplicationsStore {
       sort: this.sortState().field,
       order: this.sortState().order,
     });
+  }
+
+  refresh(): void {
+    if (this.refreshingState()) return;
+    this.refreshingState.set(true);
+    this.reload();
   }
 
   remove(id: string): Observable<void> {

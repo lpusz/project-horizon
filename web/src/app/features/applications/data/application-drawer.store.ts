@@ -62,6 +62,21 @@ export class ApplicationDrawerStore {
     this.loadState.set('idle');
   }
 
+  // Silent: the shown details stay if the request fails. Edit and create keep the typed data.
+  refresh(): void {
+    const current = this.detailsState();
+    if (this.modeState() !== 'view' || !current) return;
+    const id = current.id;
+    this.api.get(id).subscribe({
+      next: (details) => {
+        if (this.modeState() === 'view' && this.detailsState()?.id === id) {
+          this.detailsState.set(details);
+        }
+      },
+      error: () => undefined,
+    });
+  }
+
   retry(): void {
     if (this.pendingId) this.open(this.pendingId, this.modeState());
   }

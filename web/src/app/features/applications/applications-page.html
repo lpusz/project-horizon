@@ -30,10 +30,12 @@
       [query]="store.query()"
       [sortField]="store.sort().field"
       [sortOrder]="store.sort().order"
+      [refreshing]="store.refreshing()"
       (queryChange)="store.setQuery($event)"
       (cleared)="store.clearQuery()"
       (sortFieldChange)="store.setSort($event)"
       (orderToggled)="store.toggleOrder()"
+      (refreshClicked)="refresh()"
       (addClicked)="drawer.openCreate()"
     />
 

@@ -50,6 +50,11 @@ export class ApplicationsPage {
     });
   }
 
+  protected refresh(): void {
+    this.store.refresh();
+    this.drawer.refresh();
+  }
+
   protected askDelete(target: ApplicationSummary | DeleteTarget): void {
     this.deleteFailed.set(false);
     this.deleteTarget.set({ id: target.id, company: target.company, position: target.position });

@@ -118,4 +118,70 @@ describe('ApplicationsStore', () => {
     slow.next([row('9', 'Stale')]);
     expect(store.items()[0]?.company).toBe('Initech');
   });
+
+  describe('refresh', () => {
+    it('keeps the current rows and state ready while loading', () => {
+      create();
+      const pending = new Subject<ApplicationSummary[]>();
+      api.list.mockReturnValueOnce(pending);
+      store.refresh();
+      expect(store.refreshing()).toBe(true);
+      expect(store.state()).toBe('ready');
+      expect(store.items()[0]?.company).toBe('Acme Corp');
+      pending.next([row('2', 'Globex')]);
+      pending.complete();
+      expect(store.refreshing()).toBe(false);
+      expect(store.state()).toBe('ready');
+      expect(store.items()[0]?.company).toBe('Globex');
+    });
+
+    it('keeps query and sort', () => {
+      create();
+      store.setSort('company');
+      store.toggleOrder();
+      store.clearQuery();
+      store.setQuery('acm');
+      vi.advanceTimersByTime(250);
+      store.refresh();
+      expect(api.list).toHaveBeenLastCalledWith({ q: 'acm', sort: 'company', order: 'asc' });
+      expect(store.query()).toBe('acm');
+      expect(store.sort()).toEqual({ field: 'company', order: 'asc' });
+    });
+
+    it('a second click while refreshing sends no second request', () => {
+      create();
+      api.list.mockReturnValueOnce(new Subject<ApplicationSummary[]>());
+      api.list.mockClear();
+      store.refresh();
+      store.refresh();
+      expect(api.list).toHaveBeenCalledTimes(1);
+    });
+
+    it('refreshing returns to false after an error', () => {
+      create();
+      api.list.mockReturnValueOnce(throwError(() => new Error('down')));
+      store.refresh();
+      expect(store.refreshing()).toBe(false);
+    });
+
+    it('refreshing clears when a newer request supersedes the refresh', () => {
+      create();
+      api.list.mockReturnValueOnce(new Subject<ApplicationSummary[]>());
+      store.refresh();
+      expect(store.refreshing()).toBe(true);
+      api.list.mockReturnValueOnce(of([row('3', 'Initech')]));
+      store.setSort('company');
+      expect(store.refreshing()).toBe(false);
+      expect(store.items()[0]?.company).toBe('Initech');
+    });
+
+    it('a refresh during an in-flight search does not stay stuck', () => {
+      create();
+      api.list.mockReturnValueOnce(new Subject<ApplicationSummary[]>());
+      store.setSort('company');
+      api.list.mockReturnValueOnce(of([row('4', 'Hooli')]));
+      store.refresh();
+      expect(store.refreshing()).toBe(false);
+    });
+  });
 });

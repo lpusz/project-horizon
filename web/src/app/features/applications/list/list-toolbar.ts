@@ -12,11 +12,13 @@ export class ListToolbar {
   readonly query = input.required<string>();
   readonly sortField = input.required<SortField>();
   readonly sortOrder = input.required<SortOrder>();
+  readonly refreshing = input(false);
 
   readonly queryChange = output<string>();
   readonly cleared = output<void>();
   readonly sortFieldChange = output<SortField>();
   readonly orderToggled = output<void>();
+  readonly refreshClicked = output<void>();
   readonly addClicked = output<void>();
 
   protected readonly sortFields = SORT_FIELDS;
