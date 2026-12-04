@@ -17,6 +17,7 @@
       [placeholder]="t('applications.toolbar.searchPlaceholder')"
       [attr.aria-label]="t('applications.toolbar.searchLabel')"
       (input)="onQueryInput($event)"
+      (keydown.escape)="onQueryEscape($event)"
     />
     @if (query()) {
       <button
