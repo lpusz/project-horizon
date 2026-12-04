@@ -2,6 +2,7 @@ import { ConfigModule } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { PasswordHasher } from '@nestjs/authentication';
+import { ApiKeysRepository } from '../api-keys/api-keys.repository.js';
 import { configureApp } from '../app.setup.js';
 import { UsersRepository } from '../users/users.repository.js';
 import { UsersService } from '../users/users.service.js';
@@ -43,6 +44,8 @@ describe('AuthController', () => {
       .overrideProvider(UsersService)
       .useValue(users)
       .overrideProvider(UsersRepository)
+      .useValue({})
+      .overrideProvider(ApiKeysRepository)
       .useValue({})
       // Not registering a store leaves the package's in-memory one, fine outside production.
       .overrideProvider(DrizzleSessionStore)

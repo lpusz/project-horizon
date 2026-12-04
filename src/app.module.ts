@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ApiKeysModule } from './api-keys/api-keys.module.js';
 import { ApplicationsModule } from './applications/applications.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { envSchema } from './config/env.config.js';
@@ -18,6 +19,7 @@ import { UsersModule } from './users/users.module.js';
     UsersModule,
     AuthModule,
     ApplicationsModule,
+    ApiKeysModule,
     // Keep last: the rate limiter must run after any authentication module added above.
     RateLimitModule,
   ],
