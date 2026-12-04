@@ -45,8 +45,13 @@ describe('LoginPage', () => {
     await fixture.whenStable();
   });
 
-  it('shows the form without registration or password reset links', () => {
+  it('shows the centered logo and heading without subtitle, registration or password reset links', () => {
+    const logo = host.querySelector('img[src="horizon-logo.png"]');
+    expect(logo).toBeTruthy();
+    expect(logo?.getAttribute('aria-hidden')).toBe('true');
+    expect(logo?.getAttribute('alt')).toBe('');
     expect(host.querySelector('h1')?.textContent).toContain('Horizon');
+    expect(host.textContent).not.toContain('Zaloguj się, aby kontynuować');
     expect(host.querySelector('label[for="username"]')?.textContent).toContain('Login');
     expect(host.querySelector('label[for="password"]')?.textContent).toContain('Hasło');
     expect(button().textContent).toContain('Zaloguj się');

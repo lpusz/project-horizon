@@ -39,8 +39,14 @@ describe('AppHeader', () => {
     }).compileComponents();
   });
 
-  it('shows the username and a link to /settings/api-keys', async () => {
+  it('shows the brand logo and name in the home link, username, and link to /settings/api-keys', async () => {
     await render();
+    const homeLink = host.querySelector('a[href="/"]');
+    const logo = homeLink?.querySelector('img[src="horizon-logo.png"]');
+    expect(logo).toBeTruthy();
+    expect(logo?.getAttribute('aria-hidden')).toBe('true');
+    expect(logo?.getAttribute('alt')).toBe('');
+    expect(homeLink?.textContent?.trim()).toBe('Horizon');
     const name = host.querySelector('[aria-label="Zalogowano jako alice"]');
     expect(name?.textContent?.trim()).toBe('alice');
     expect(name?.parentElement).toBe(button('Wyloguj').parentElement);

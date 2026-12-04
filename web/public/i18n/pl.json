@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Project Horizon",
+    "appName": "Horizon – Personal Career CRM",
     "brand": "Horizon",
     "logout": "Wyloguj",
     "signedInAs": "Zalogowano jako {{username}}",
@@ -30,7 +30,6 @@
   },
   "auth": {
     "login": {
-      "subtitle": "Zaloguj się, aby kontynuować",
       "username": "Login",
       "password": "Hasło",
       "submit": "Zaloguj się",
