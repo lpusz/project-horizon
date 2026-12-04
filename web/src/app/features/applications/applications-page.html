@@ -62,11 +62,17 @@
       [query]="store.query()"
       [sortField]="store.sort().field"
       [sortOrder]="store.sort().order"
+      [filters]="store.filters()"
+      [activeFilterCount]="store.activeFilterCount()"
       [refreshing]="store.refreshing()"
       (queryChange)="store.setQuery($event)"
       (cleared)="store.clearQuery()"
       (sortFieldChange)="store.setSort($event)"
       (orderToggled)="store.toggleOrder()"
+      (statusToggled)="store.toggleStatusFilter($event)"
+      (engagementToggled)="store.toggleEngagementFilter($event)"
+      (appliedPeriodChange)="store.setAppliedPeriod($event)"
+      (filtersCleared)="store.clearFilters()"
       (refreshClicked)="refresh()"
       (addClicked)="drawer.openCreate()"
     />
@@ -129,7 +135,7 @@
             <button
               type="button"
               class="btn btn-outline btn-sm border-base-300 font-medium"
-              (click)="store.clearQuery()"
+              (click)="store.resetSearchAndFilters()"
             >
               {{ t('applications.list.noResults.action') }}
             </button>

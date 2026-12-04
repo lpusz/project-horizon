@@ -19,9 +19,12 @@ const BASE = '/api/applications';
 export class ApplicationsApi {
   private readonly http = inject(HttpClient);
 
-  list({ q, sort, order }: ListParams): Observable<ApplicationSummary[]> {
+  list({ q, sort, order, status, engagement, appliedPeriod }: ListParams): Observable<ApplicationSummary[]> {
     let params = new HttpParams().set('sort', sort).set('order', order);
     if (q.trim()) params = params.set('q', q.trim());
+    for (const s of status) params = params.append('status', s);
+    for (const e of engagement) params = params.append('engagement', e);
+    if (appliedPeriod !== 'all') params = params.set('appliedPeriod', appliedPeriod);
     return this.http
       .get<{ items: ApplicationSummary[] }>(BASE, { params })
       .pipe(map((body) => body.items));

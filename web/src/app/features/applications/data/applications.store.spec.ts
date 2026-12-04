@@ -38,7 +38,14 @@ describe('ApplicationsStore', () => {
 
   it('loads on creation, newest applications first', () => {
     create();
-    expect(api.list).toHaveBeenCalledWith({ q: '', sort: 'appliedOn', order: 'desc' });
+    expect(api.list).toHaveBeenCalledWith({
+      q: '',
+      sort: 'appliedOn',
+      order: 'desc',
+      status: [],
+      engagement: [],
+      appliedPeriod: 'all',
+    });
     expect(store.state()).toBe('ready');
     expect(store.items()).toHaveLength(1);
   });
@@ -53,7 +60,14 @@ describe('ApplicationsStore', () => {
     expect(api.list).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(api.list).toHaveBeenCalledTimes(1);
-    expect(api.list).toHaveBeenCalledWith({ q: 'acm', sort: 'appliedOn', order: 'desc' });
+    expect(api.list).toHaveBeenCalledWith({
+      q: 'acm',
+      sort: 'appliedOn',
+      order: 'desc',
+      status: [],
+      engagement: [],
+      appliedPeriod: 'all',
+    });
   });
 
   it('tells an empty list from a search without matches', () => {
@@ -74,9 +88,23 @@ describe('ApplicationsStore', () => {
   it('requests the new sort field and direction', () => {
     create();
     store.setSort('company');
-    expect(api.list).toHaveBeenLastCalledWith({ q: '', sort: 'company', order: 'desc' });
+    expect(api.list).toHaveBeenLastCalledWith({
+      q: '',
+      sort: 'company',
+      order: 'desc',
+      status: [],
+      engagement: [],
+      appliedPeriod: 'all',
+    });
     store.toggleOrder();
-    expect(api.list).toHaveBeenLastCalledWith({ q: '', sort: 'company', order: 'asc' });
+    expect(api.list).toHaveBeenLastCalledWith({
+      q: '',
+      sort: 'company',
+      order: 'asc',
+      status: [],
+      engagement: [],
+      appliedPeriod: 'all',
+    });
   });
 
   it('shows an error, then recovers on retry', () => {
@@ -143,7 +171,14 @@ describe('ApplicationsStore', () => {
       store.setQuery('acm');
       vi.advanceTimersByTime(250);
       store.refresh();
-      expect(api.list).toHaveBeenLastCalledWith({ q: 'acm', sort: 'company', order: 'asc' });
+      expect(api.list).toHaveBeenLastCalledWith({
+        q: 'acm',
+        sort: 'company',
+        order: 'asc',
+        status: [],
+        engagement: [],
+        appliedPeriod: 'all',
+      });
       expect(store.query()).toBe('acm');
       expect(store.sort()).toEqual({ field: 'company', order: 'asc' });
     });

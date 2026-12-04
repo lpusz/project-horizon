@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   APPLICATION_STATUSES,
+  APPLIED_PERIODS,
   EMPLOYMENT_TYPES,
   ENGAGEMENTS,
   POSITION_CATEGORIES,
@@ -73,10 +74,19 @@ export const updateApplicationSchema = z
   .refine((body) => Object.keys(body).length > 0, 'Nothing to update');
 export type UpdateApplicationBody = z.output<typeof updateApplicationSchema>;
 
+// Express parses ?status=a as a string and ?status=a&status=b as string[]; MCP sends string[].
+const multiEnum = <T extends readonly [string, ...string[]]>(values: T) =>
+  z
+    .union([z.enum(values), z.array(z.enum(values)).max(values.length)])
+    .transform((value) => [...new Set(Array.isArray(value) ? value : [value])]);
+
 export const listQuerySchema = z.strictObject({
   q: z.string().trim().max(100).optional(),
   sort: z.enum(SORT_FIELDS).default('appliedOn'),
   order: z.enum(['asc', 'desc']).default('desc'),
+  status: multiEnum(APPLICATION_STATUSES).optional(),
+  engagement: multiEnum(ENGAGEMENTS).optional(),
+  appliedPeriod: z.enum(APPLIED_PERIODS).default('all'),
 });
 export type ListApplicationsQuery = z.output<typeof listQuerySchema>;
 

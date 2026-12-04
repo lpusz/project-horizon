@@ -29,7 +29,7 @@ export class ApplicationsTools {
   @Tool({
     name: 'list_applications',
     description:
-      'List your job applications (newest first by default). Optional: q searches company and position; sort and order change the ordering.',
+      'List your job applications (newest first by default). Optional: q searches company and position; status (single or array of no_response, in_progress, offer, rejected, closed) filters by status; engagement (single or array of low, medium, high) filters by engagement; appliedPeriod (all, last_7d, last_30d, last_90d, older_than_14d, older_than_30d) filters by relative application date; sort and order change the ordering.',
     inputSchema: listQuerySchema,
     annotations: { readOnlyHint: true },
   })

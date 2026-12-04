@@ -9,8 +9,37 @@ import type {
   ApplicationFields,
   ApplicationRecord,
   ApplicationSummary,
+  AppliedPeriod,
   ListQuery,
 } from './applications.types.js';
+
+function utcDateDaysAgo(now: Date, days: number): string {
+  const shifted = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - days),
+  );
+  return shifted.toISOString().slice(0, 10);
+}
+
+function resolvePeriodCutoffs(period: AppliedPeriod | undefined): {
+  appliedFrom?: string;
+  appliedBefore?: string;
+} {
+  const now = new Date();
+  switch (period) {
+    case 'last_7d':
+      return { appliedFrom: utcDateDaysAgo(now, 7) };
+    case 'last_30d':
+      return { appliedFrom: utcDateDaysAgo(now, 30) };
+    case 'last_90d':
+      return { appliedFrom: utcDateDaysAgo(now, 90) };
+    case 'older_than_14d':
+      return { appliedBefore: utcDateDaysAgo(now, 14) };
+    case 'older_than_30d':
+      return { appliedBefore: utcDateDaysAgo(now, 30) };
+    default:
+      return {};
+  }
+}
 
 @Injectable()
 export class ApplicationsService {
@@ -23,7 +52,11 @@ export class ApplicationsService {
   ) {}
 
   list(userId: string, query: ListQuery): Promise<ApplicationSummary[]> {
-    return this.repository.list(userId, query);
+    const { appliedPeriod, ...rest } = query;
+    return this.repository.list(userId, {
+      ...rest,
+      ...resolvePeriodCutoffs(appliedPeriod),
+    });
   }
 
   async get(userId: string, id: string): Promise<ApplicationDetails> {

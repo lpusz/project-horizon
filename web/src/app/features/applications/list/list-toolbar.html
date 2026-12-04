@@ -113,8 +113,165 @@
         </span>
       </button>
     </div>
+    <div class="relative">
+      <button
+        type="button"
+        class="btn btn-sm btn-outline border-base-300 gap-1.5 font-medium"
+        [class.bg-primary/5]="activeFilterCount() > 0"
+        [class.border-primary/40]="activeFilterCount() > 0"
+        [attr.aria-expanded]="filtersOpen()"
+        aria-haspopup="true"
+        (click)="toggleFilters()"
+      >
+        <svg
+          class="size-4"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M3 5h14M6 10h8M8.5 15h3" stroke-linecap="round" />
+        </svg>
+        <span>{{ t('applications.toolbar.filters') }}</span>
+        @if (activeFilterCount() > 0) {
+          <span class="badge badge-primary badge-xs font-mono tabular-nums">
+            {{ activeFilterCount() }}
+          </span>
+        }
+      </button>
+
+      @if (filtersOpen()) {
+        <div
+          role="region"
+          [attr.aria-label]="t('applications.filters.panelLabel')"
+          class="bg-base-100 border-base-300 rounded-box absolute right-0 z-30 mt-2 w-72 border p-4 shadow-sm"
+        >
+          <div class="flex flex-col gap-4">
+            <div>
+              <p class="text-base-content/70 mb-2 text-xs font-semibold tracking-wide uppercase">
+                {{ t('applications.filters.statusLabel') }}
+              </p>
+              <div class="flex flex-col gap-1.5">
+                @for (status of statuses; track status) {
+                  <label class="flex cursor-pointer items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      class="checkbox checkbox-xs"
+                      [checked]="filters().status.includes(status)"
+                      (change)="statusToggled.emit(status)"
+                    />
+                    <span>{{ t('applications.status.' + status) }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+
+            <div class="border-base-300 border-t pt-3">
+              <p class="text-base-content/70 mb-2 text-xs font-semibold tracking-wide uppercase">
+                {{ t('applications.filters.engagementLabel') }}
+              </p>
+              <div class="flex flex-col gap-1.5">
+                @for (engagement of engagements; track engagement) {
+                  <label class="flex cursor-pointer items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      class="checkbox checkbox-xs"
+                      [checked]="filters().engagement.includes(engagement)"
+                      (change)="engagementToggled.emit(engagement)"
+                    />
+                    <span>{{ t('applications.engagement.' + engagement) }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+
+            <div class="border-base-300 border-t pt-3">
+              <p class="text-base-content/70 mb-2 text-xs font-semibold tracking-wide uppercase">
+                {{ t('applications.filters.periodLabel') }}
+              </p>
+              <div class="flex flex-col gap-1.5">
+                @for (period of appliedPeriods; track period) {
+                  <label class="flex cursor-pointer items-center gap-2 text-sm">
+                    <input
+                      type="radio"
+                      name="appliedPeriod"
+                      class="radio radio-xs"
+                      [checked]="filters().appliedPeriod === period"
+                      (change)="appliedPeriodChange.emit(period)"
+                    />
+                    <span>{{ t('applications.filters.period.' + period) }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+
+            <div class="border-base-300 flex justify-end border-t pt-3">
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs font-medium"
+                [disabled]="activeFilterCount() === 0"
+                (click)="filtersCleared.emit()"
+              >
+                {{ t('applications.filters.clearAll') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
     <button type="button" class="btn btn-primary btn-sm font-medium" (click)="addClicked.emit()">
       {{ t('applications.toolbar.add') }}
     </button>
   </div>
 </div>
+@if (activeFilterCount() > 0) {
+  <div *transloco="let t" class="flex flex-wrap items-center gap-2 pb-3">
+    @for (status of filters().status; track status) {
+      <span class="badge badge-outline border-base-300 gap-1.5 py-2.5 text-xs">
+        <span>{{ t('applications.filters.statusLabel') }}: {{ t('applications.status.' + status) }}</span>
+        <button
+          type="button"
+          class="hover:text-error cursor-pointer leading-none font-bold"
+          [attr.aria-label]="t('applications.filters.removeChip')"
+          (click)="statusToggled.emit(status)"
+        >
+          ×
+        </button>
+      </span>
+    }
+    @for (engagement of filters().engagement; track engagement) {
+      <span class="badge badge-outline border-base-300 gap-1.5 py-2.5 text-xs">
+        <span>{{ t('applications.filters.engagementLabel') }}: {{ t('applications.engagement.' + engagement) }}</span>
+        <button
+          type="button"
+          class="hover:text-error cursor-pointer leading-none font-bold"
+          [attr.aria-label]="t('applications.filters.removeChip')"
+          (click)="engagementToggled.emit(engagement)"
+        >
+          ×
+        </button>
+      </span>
+    }
+    @if (filters().appliedPeriod !== 'all') {
+      <span class="badge badge-outline border-base-300 gap-1.5 py-2.5 text-xs">
+        <span>{{ t('applications.filters.periodLabel') }}: {{ t('applications.filters.period.' + filters().appliedPeriod) }}</span>
+        <button
+          type="button"
+          class="hover:text-error cursor-pointer leading-none font-bold"
+          [attr.aria-label]="t('applications.filters.removeChip')"
+          (click)="appliedPeriodChange.emit('all')"
+        >
+          ×
+        </button>
+      </span>
+    }
+    <button
+      type="button"
+      class="btn btn-ghost btn-xs text-base-content/70 font-medium"
+      (click)="filtersCleared.emit()"
+    >
+      {{ t('applications.filters.clearAll') }}
+    </button>
+  </div>
+}

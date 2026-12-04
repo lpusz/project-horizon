@@ -176,7 +176,14 @@ describe('ApplicationsPage', () => {
     await fixture.whenStable();
     expect(input.value).toBe('');
     expect(clearButton()).toBeNull();
-    expect(api.list).toHaveBeenLastCalledWith({ q: '', sort: 'appliedOn', order: 'desc' });
+    expect(api.list).toHaveBeenLastCalledWith({
+      q: '',
+      sort: 'appliedOn',
+      order: 'desc',
+      status: [],
+      engagement: [],
+      appliedPeriod: 'all',
+    });
 
     input.value = 'Beta';
     input.dispatchEvent(new Event('input'));
@@ -189,7 +196,14 @@ describe('ApplicationsPage', () => {
     expect(input.value).toBe('');
     expect(clearButton()).toBeNull();
     expect(api.list).toHaveBeenCalledTimes(1);
-    expect(api.list).toHaveBeenCalledWith({ q: '', sort: 'appliedOn', order: 'desc' });
+    expect(api.list).toHaveBeenCalledWith({
+      q: '',
+      sort: 'appliedOn',
+      order: 'desc',
+      status: [],
+      engagement: [],
+      appliedPeriod: 'all',
+    });
 
     api.list.mockClear();
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));

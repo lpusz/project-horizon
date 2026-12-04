@@ -20,21 +20,43 @@ describe('ApplicationsApi', () => {
   it('lists with search, sort and order and unwraps items', () => {
     const items: unknown[] = [];
     api
-      .list({ q: ' acme ', sort: 'company', order: 'asc' })
+      .list({
+        q: ' acme ',
+        sort: 'company',
+        order: 'asc',
+        status: ['offer', 'in_progress'],
+        engagement: ['high'],
+        appliedPeriod: 'last_7d',
+      })
       .subscribe((rows) => items.push(...rows));
     const req = http.expectOne((r) => r.url === '/api/applications');
     expect(req.request.method).toBe('GET');
     expect(req.request.params.get('q')).toBe('acme');
     expect(req.request.params.get('sort')).toBe('company');
     expect(req.request.params.get('order')).toBe('asc');
+    expect(req.request.params.getAll('status')).toEqual(['offer', 'in_progress']);
+    expect(req.request.params.getAll('engagement')).toEqual(['high']);
+    expect(req.request.params.get('appliedPeriod')).toBe('last_7d');
     req.flush({ items: [{ id: '1' }] });
     expect(items).toEqual([{ id: '1' }]);
   });
 
   it('omits q when the phrase is blank', () => {
-    api.list({ q: '  ', sort: 'appliedOn', order: 'desc' }).subscribe();
+    api
+      .list({
+        q: '  ',
+        sort: 'appliedOn',
+        order: 'desc',
+        status: [],
+        engagement: [],
+        appliedPeriod: 'all',
+      })
+      .subscribe();
     const req = http.expectOne((r) => r.url === '/api/applications');
     expect(req.request.params.has('q')).toBe(false);
+    expect(req.request.params.has('status')).toBe(false);
+    expect(req.request.params.has('engagement')).toBe(false);
+    expect(req.request.params.has('appliedPeriod')).toBe(false);
     req.flush({ items: [] });
   });
 
