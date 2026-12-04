@@ -52,7 +52,7 @@ describe('StatusPage', () => {
   });
 
   it('shows the app title and Frontend as Działa immediately', () => {
-    expect(host.querySelector('h1')?.textContent).toContain('Project Horizon');
+    expect(host.querySelector('h1')?.textContent).toContain('Horizon – Personal Career CRM');
     expect(row('frontend')).toBe('Frontend Działa');
   });
 

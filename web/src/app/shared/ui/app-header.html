@@ -2,7 +2,17 @@
   class="border-base-300 flex items-center justify-between border-b px-6 py-3"
   *transloco="let t"
 >
-  <a routerLink="/" class="text-[15px] font-medium">{{ t('common.brand') }}</a>
+  <a routerLink="/" class="inline-flex items-center gap-2 text-[15px] font-medium">
+    <img
+      src="horizon-logo.png"
+      alt=""
+      width="24"
+      height="24"
+      aria-hidden="true"
+      class="size-6 shrink-0"
+    />
+    <span>{{ t('common.brand') }}</span>
+  </a>
   <div class="flex items-center gap-3">
     @if (username(); as name) {
       <span
