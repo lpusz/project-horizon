@@ -8,11 +8,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { FocusTrap } from './focus-trap';
 
 // Rendered only while open (the parent wraps it in @if). Focus starts on the safe action.
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [TranslocoDirective],
+  imports: [TranslocoDirective, FocusTrap],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './confirm-dialog.html',
 })

@@ -1,5 +1,6 @@
 <div
   *transloco="let t"
+  appFocusTrap
   class="modal modal-open"
   role="alertdialog"
   aria-modal="true"
@@ -11,7 +12,9 @@
     <h2 id="confirm-dialog-title" class="text-lg font-semibold tracking-tight">{{ title() }}</h2>
     <p id="confirm-dialog-message" class="text-base-content/65 mt-2 text-sm">{{ message() }}</p>
     @if (error()) {
-      <div role="alert" aria-live="polite" class="alert alert-error alert-soft mt-3 text-sm">{{ error() }}</div>
+      <div role="alert" aria-live="polite" class="alert alert-error alert-soft mt-3 text-sm">
+        {{ error() }}
+      </div>
     }
     <div class="modal-action">
       <button
