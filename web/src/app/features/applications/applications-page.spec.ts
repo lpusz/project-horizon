@@ -229,6 +229,26 @@ describe('ApplicationsPage', () => {
       api.list.mockReturnValue(of([row('1', 'Acme Corp', 'Backend Developer')]));
     });
 
+    it('places the refresh button immediately after the search input in the left toolbar group', async () => {
+      await render();
+      const searchLabel = host
+        .querySelector('app-list-toolbar input[type="search"]')
+        ?.closest('label');
+      const leftGroup = searchLabel?.parentElement;
+      expect(leftGroup).toBeTruthy();
+      expect(searchLabel?.nextElementSibling).toBe(refreshButton());
+
+      const toolbarChildren = Array.from(
+        host.querySelector('app-list-toolbar > div')?.children ?? [],
+      );
+      expect(toolbarChildren).toHaveLength(2);
+      expect(toolbarChildren[0]).toBe(leftGroup);
+      const rightGroup = toolbarChildren[1];
+      expect(rightGroup?.querySelector('select')).toBeTruthy();
+      expect(rightGroup?.textContent).toContain('Dodaj aplikację');
+      expect(rightGroup?.contains(refreshButton())).toBe(false);
+    });
+
     it('the refresh button reloads, spins and is disabled while refreshing', async () => {
       await render();
       expect(refreshButton().title).toBe('Odśwież listę');
