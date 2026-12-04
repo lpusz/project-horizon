@@ -116,3 +116,15 @@ input[type='search']::-webkit-search-results-decoration {
   background: none;
   padding: 0;
 }
+
+/* Muted hatched pattern for stale (>30d) no_response timeline bars. */
+.timeline-stale-hatch {
+  background-color: var(--color-base-200);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    var(--color-base-300) 4px,
+    var(--color-base-300) 7px
+  );
+}

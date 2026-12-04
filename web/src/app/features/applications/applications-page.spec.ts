@@ -6,6 +6,7 @@ import { Subject, of, throwError } from 'rxjs';
 import pl from '../../../../public/i18n/pl.json';
 import { AuthService } from '../../core/auth/auth.service';
 import { StatisticsApi } from '../statistics/data/statistics.api';
+import { TimelineApi } from '../timeline/data/timeline.api';
 import { ApplicationDrawerStore } from './data/application-drawer.store';
 import { ApplicationsApi } from './data/applications.api';
 import { ApplicationSummary } from './data/applications.types';
@@ -47,6 +48,7 @@ describe('ApplicationsPage', () => {
   const auth = { logout: vi.fn(), user };
   const api = { list: vi.fn(), remove: vi.fn(), get: vi.fn() };
   const statsApi = { get: vi.fn() };
+  const timelineApi = { get: vi.fn() };
   let fixture: ComponentFixture<ApplicationsPage>;
   let host: HTMLElement;
 
@@ -88,6 +90,7 @@ describe('ApplicationsPage', () => {
         },
       }),
     );
+    timelineApi.get.mockReset().mockReturnValue(of({ items: [], totalApplications: 0 }));
     await TestBed.configureTestingModule({
       imports: [
         ApplicationsPage,
@@ -101,18 +104,21 @@ describe('ApplicationsPage', () => {
         { provide: AuthService, useValue: auth },
         { provide: ApplicationsApi, useValue: api },
         { provide: StatisticsApi, useValue: statsApi },
+        { provide: TimelineApi, useValue: timelineApi },
       ],
     }).compileComponents();
   });
 
-  it('shows Statystyki to the left of Lista with Lista active by default, and switches views cleanly', async () => {
+  it('shows tabs in order [Statystyki, Lista, Oś czasu] with Lista active by default, and switches views cleanly', async () => {
     await render();
     const tabs = Array.from(host.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
-    expect(tabs).toHaveLength(2);
+    expect(tabs).toHaveLength(3);
     expect(tabs[0]?.textContent).toContain('Statystyki');
     expect(tabs[0]?.getAttribute('aria-selected')).toBe('false');
     expect(tabs[1]?.textContent).toContain('Lista');
     expect(tabs[1]?.getAttribute('aria-selected')).toBe('true');
+    expect(tabs[2]?.textContent).toContain('Oś czasu');
+    expect(tabs[2]?.getAttribute('aria-selected')).toBe('false');
     expect(text()).toContain('Nie masz jeszcze żadnych aplikacji');
     expect(button('Dodaj pierwszą aplikację')).toBeTruthy();
 
@@ -123,6 +129,13 @@ describe('ApplicationsPage', () => {
     expect(tabs[1]?.getAttribute('aria-selected')).toBe('false');
     expect(statsApi.get).toHaveBeenCalledOnce();
     expect(text()).toContain('Brak danych do wyświetlenia statystyk');
+
+    // Switch to Oś czasu
+    tabs[2]?.click();
+    await fixture.whenStable();
+    expect(tabs[2]?.getAttribute('aria-selected')).toBe('true');
+    expect(timelineApi.get).toHaveBeenCalledOnce();
+    expect(text()).toContain('Brak aplikacji na osi czasu');
 
     // Switch back to Lista
     tabs[1]?.click();

@@ -1,0 +1,118 @@
+<div class="flex flex-col gap-3" *transloco="let t">
+  @for (row of rows(); track row.app.id) {
+    <button
+      type="button"
+      class="border-base-300 bg-base-100 hover:bg-base-200/50 focus-visible:outline-accent flex w-full flex-col gap-3 rounded-lg border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      (click)="opened.emit(row.app.id)"
+    >
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="truncate text-sm font-semibold">{{ row.app.company }}</div>
+          <div class="text-base-content/70 truncate text-xs">{{ row.app.position }}</div>
+        </div>
+        <div class="flex shrink-0 items-center gap-1.5">
+          <app-status-badge [status]="row.app.status" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-medium tabular-nums">
+          @if (row.app.status === 'no_response') {
+            @if (row.noResponsePhase === 'waiting') {
+              {{ t('timeline.cue.waiting', { days: row.elapsedDays }) }}
+            } @else if (row.noResponsePhase === 'follow_up') {
+              <span class="text-warning font-semibold">
+                {{ t('timeline.cue.followUp', { days: row.elapsedDays }) }}
+              </span>
+            } @else {
+              <span class="text-base-content/65">
+                {{ t('timeline.cue.stale', { days: row.elapsedDays }) }}
+              </span>
+            }
+          } @else if (row.app.status === 'in_progress') {
+            <span class="text-success">
+              {{ t('timeline.cue.inProgress', { days: row.elapsedDays }) }}
+            </span>
+          } @else if (row.app.status === 'offer') {
+            <span class="text-info font-semibold">
+              {{ t('timeline.cue.offer', { days: row.elapsedDays }) }}
+            </span>
+          } @else {
+            <span class="text-base-content/60">
+              {{ t('timeline.cue.finished', { date: formatDate(row.app.appliedOn) }) }}
+            </span>
+          }
+        </span>
+        <app-engagement-badge [engagement]="row.app.engagement" />
+      </div>
+
+      <!-- Inline horizontal lifecycle progress bar -->
+      <div class="flex flex-col gap-1.5">
+        <div class="bg-base-200 relative h-3 w-full overflow-visible rounded-full">
+          @for (seg of row.mobile.segments; track $index) {
+            <div
+              class="absolute top-0 bottom-0 border first:rounded-l-full last:rounded-r-full"
+              [class]="segmentClass(seg.kind)"
+              [style.left.%]="seg.leftPct"
+              [style.width.%]="seg.widthPct"
+            ></div>
+          }
+
+          @if (row.mobile.day14Pct !== null) {
+            <div
+              class="bg-warning absolute -top-0.5 -bottom-0.5 w-0.5"
+              [style.left.%]="row.mobile.day14Pct"
+              aria-hidden="true"
+            ></div>
+          }
+          @if (row.mobile.day30Pct !== null) {
+            <div
+              class="bg-base-content/50 absolute -top-0.5 -bottom-0.5 w-0.5"
+              [style.left.%]="row.mobile.day30Pct"
+              aria-hidden="true"
+            ></div>
+          }
+
+          @for (milestone of row.mobile.milestones; track milestone.dateIso) {
+            <span
+              class="border-base-100 absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border"
+              [class.bg-accent]="milestone.isFuture"
+              [class.bg-primary]="!milestone.isFuture"
+              [style.left.%]="milestone.pct"
+              [attr.title]="formatDate(milestone.dateIso)"
+            ></span>
+          }
+
+          @if (row.mobile.todayPct !== null) {
+            <span
+              class="bg-accent ring-base-100 absolute top-1/2 h-4 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2"
+              [style.left.%]="row.mobile.todayPct"
+              [attr.aria-label]="t('timeline.today')"
+            ></span>
+          }
+        </div>
+
+        <div class="text-base-content/55 flex items-center justify-between text-[11px] tabular-nums">
+          <span>{{ formatDate(row.app.appliedOn) }}</span>
+          @if (row.app.status === 'no_response') {
+            <span>14d · {{ formatDate(row.followUpIso) }}</span>
+            <span>30d · {{ formatDate(row.expiryIso) }}</span>
+          } @else if (row.mobile.endLabel === 'today') {
+            <span>{{ t('timeline.today') }}</span>
+          } @else {
+            <span>{{ t('timeline.ended') }}</span>
+          }
+        </div>
+      </div>
+
+      @if (row.mobile.latestHistory; as latest) {
+        <div class="border-base-300/80 text-base-content/75 flex items-baseline gap-1.5 border-t pt-2 text-xs">
+          <span class="text-base-content/55 shrink-0 tabular-nums">
+            {{ formatDate(latest.occurredOn) }}:
+          </span>
+          <span class="truncate">{{ latest.content }}</span>
+        </div>
+      }
+    </button>
+  }
+</div>

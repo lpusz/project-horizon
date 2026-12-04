@@ -21,11 +21,16 @@ import { LinksTools } from './mcp/links.tools.js';
 import { StatsController } from './stats/stats.controller.js';
 import { StatsRepository } from './stats/stats.repository.js';
 import { StatsService } from './stats/stats.service.js';
+import { TimelineController } from './timeline/timeline.controller.js';
+import { TimelineRepository } from './timeline/timeline.repository.js';
+import { TimelineService } from './timeline/timeline.service.js';
 
 @Module({
   controllers: [
-    // Registered before ApplicationsController so /applications/stats matches before /applications/:id.
+    // Registered before ApplicationsController so /applications/stats and /applications/timeline
+    // match before /applications/:id.
     StatsController,
+    TimelineController,
     ApplicationsController,
     ExportController,
     FilesController,
@@ -45,6 +50,8 @@ import { StatsService } from './stats/stats.service.js';
     FilesService,
     StatsRepository,
     StatsService,
+    TimelineRepository,
+    TimelineService,
     ApplicationsTools,
     HistoryTools,
     LinksTools,
