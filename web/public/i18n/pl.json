@@ -211,7 +211,8 @@
       "name": "Nazwa klucza",
       "prefix": "Prefiks",
       "createdAt": "Utworzono",
-      "lastUsedAt": "Ostatnie użycie"
+      "lastUsedAt": "Ostatnie użycie",
+      "actions": "Akcje"
     },
     "never": "Nigdy",
     "revoke": "Unieważnij",
@@ -233,7 +234,8 @@
       "copy": "Kopiuj klucz",
       "copied": "Skopiowano",
       "done": "Gotowe",
-      "howTo": "Jak podłączyć klienta MCP"
+      "howTo": "Jak podłączyć klienta MCP",
+      "copyManually": "Nie udało się skopiować automatycznie. Zaznaczono klucz — skopiuj go ręcznie (Ctrl+C)."
     },
     "revokeDialog": {
       "title": "Unieważnić klucz?",

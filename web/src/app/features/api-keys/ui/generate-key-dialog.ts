@@ -40,6 +40,11 @@ export class GenerateKeyDialog {
     afterNextRender(() => this.field()?.nativeElement.focus());
   }
 
+  // A request in flight would create a key whose secret nobody could ever see, so cancel waits.
+  protected cancel(): void {
+    if (!this.busy()) this.cancelled.emit();
+  }
+
   protected setName(event: Event): void {
     this.name.set((event.target as HTMLInputElement).value);
   }

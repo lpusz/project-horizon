@@ -4,7 +4,7 @@
   role="dialog"
   aria-modal="true"
   aria-labelledby="generate-key-title"
-  (keydown.escape)="$event.stopPropagation(); cancelled.emit()"
+  (keydown.escape)="$event.stopPropagation(); cancel()"
 >
   <form
     class="modal-box border-base-300 rounded-lg border shadow-xs"
@@ -40,7 +40,7 @@
       <button
         type="button"
         class="btn btn-outline border-base-300 btn-sm font-medium"
-        (click)="cancelled.emit()"
+        (click)="cancel()"
       >
         {{ t('common.cancel') }}
       </button>
@@ -52,5 +52,5 @@
       </button>
     </div>
   </form>
-  <div class="modal-backdrop" aria-hidden="true" (click)="cancelled.emit()"></div>
+  <div class="modal-backdrop" aria-hidden="true" (click)="cancel()"></div>
 </div>

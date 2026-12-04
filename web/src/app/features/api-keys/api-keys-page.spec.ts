@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import pl from '../../../../public/i18n/pl.json';
 import { AuthService } from '../../core/auth/auth.service';
 import { ApiKeysApi } from './data/api-keys.api';
@@ -171,5 +171,53 @@ describe('ApiKeysPage', () => {
     await fixture.whenStable();
     expect(text()).toContain('Nie udało się unieważnić klucza');
     expect(host.querySelectorAll('tbody tr').length).toBe(1);
+  });
+
+  describe('copy failure', () => {
+    const tryCopy = async () => {
+      await render();
+      await generate();
+      button('Kopiuj klucz').click();
+      await fixture.whenStable();
+    };
+    const expectManualHint = () => {
+      expect(text()).toContain('skopiuj go ręcznie');
+      expect(text()).not.toContain('Skopiowano');
+      const field = host.querySelector('input[readonly]') as HTMLInputElement;
+      expect(field.selectionStart).toBe(0);
+      expect(field.selectionEnd).toBe(FULL_KEY.length);
+    };
+
+    it('shows a manual-copy hint and selects the key when clipboard is missing', async () => {
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+      await tryCopy();
+      expectManualHint();
+    });
+
+    it('shows a manual-copy hint and selects the key when writeText rejects', async () => {
+      writeText.mockRejectedValue(new Error('denied'));
+      await tryCopy();
+      expectManualHint();
+    });
+  });
+
+  describe('cancelling while generating', () => {
+    it('ignores Escape, backdrop and Anuluj until the key arrives, then shows the secret', async () => {
+      const pending = new Subject<{ key: string; apiKey: ApiKeySummary }>();
+      api.create.mockReturnValue(pending);
+      await render();
+      await generate();
+      const dialog = () => host.querySelector('.modal');
+      dialog()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      (host.querySelector('.modal-backdrop') as HTMLElement).click();
+      button('Anuluj').click();
+      await fixture.whenStable();
+      expect(dialog()).toBeTruthy();
+      pending.next({ key: FULL_KEY, apiKey: key('1', 'laptop') });
+      pending.complete();
+      await fixture.whenStable();
+      expect(dialog()).toBeNull();
+      expect((host.querySelector('input[readonly]') as HTMLInputElement).value).toBe(FULL_KEY);
+    });
   });
 });
