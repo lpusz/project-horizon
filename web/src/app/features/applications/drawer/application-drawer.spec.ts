@@ -192,4 +192,79 @@ describe('ApplicationDrawer', () => {
     expect(store.mode()).toBe('edit');
     expect(text()).toContain('Nie udało się zapisać');
   });
+
+  describe('background scroll lock', () => {
+    let originalOverflow: string;
+    let originalPaddingRight: string;
+
+    beforeEach(() => {
+      originalOverflow = document.documentElement.style.overflow;
+      originalPaddingRight = document.documentElement.style.paddingRight;
+      document.documentElement.style.overflow = '';
+      document.documentElement.style.paddingRight = '';
+    });
+
+    afterEach(() => {
+      document.documentElement.style.overflow = originalOverflow;
+      document.documentElement.style.paddingRight = originalPaddingRight;
+      vi.restoreAllMocks();
+    });
+
+    it('locks background scroll when opened in view, edit, or create mode and unlocks on close', async () => {
+      store.openView('a1');
+      await fixture.whenStable();
+      expect(document.documentElement.style.overflow).toBe('hidden');
+      expect(host.querySelector('aside')?.classList.contains('overscroll-contain')).toBe(true);
+      expect(host.querySelector('.overscroll-contain.overflow-y-auto')).not.toBeNull();
+
+      button('Zamknij').click();
+      await fixture.whenStable();
+      expect(document.documentElement.style.overflow).toBe('');
+
+      store.openCreate();
+      await fixture.whenStable();
+      expect(document.documentElement.style.overflow).toBe('hidden');
+      expect(host.querySelector('.overscroll-contain.overflow-y-auto')).not.toBeNull();
+
+      await escape();
+      expect(document.documentElement.style.overflow).toBe('');
+
+      store.openEdit('a1');
+      await fixture.whenStable();
+      expect(document.documentElement.style.overflow).toBe('hidden');
+
+      (host.querySelector('[aria-hidden="true"]') as HTMLElement).click();
+      await fixture.whenStable();
+      expect(document.documentElement.style.overflow).toBe('');
+    });
+
+    it('compensates for scrollbar width without double-applying across mode switches', async () => {
+      document.documentElement.style.paddingRight = '4px';
+      vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1200);
+      vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1185);
+
+      store.openView('a1');
+      await fixture.whenStable();
+      expect(document.documentElement.style.overflow).toBe('hidden');
+      expect(document.documentElement.style.paddingRight).toBe('19px');
+
+      button('Edytuj').click();
+      await fixture.whenStable();
+      expect(document.documentElement.style.paddingRight).toBe('19px');
+
+      store.close();
+      await fixture.whenStable();
+      expect(document.documentElement.style.overflow).toBe('');
+      expect(document.documentElement.style.paddingRight).toBe('4px');
+    });
+
+    it('restores background scroll when destroyed while open', async () => {
+      store.openView('a1');
+      await fixture.whenStable();
+      expect(document.documentElement.style.overflow).toBe('hidden');
+
+      fixture.destroy();
+      expect(document.documentElement.style.overflow).toBe('');
+    });
+  });
 });

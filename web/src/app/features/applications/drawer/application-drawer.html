@@ -6,7 +6,7 @@
         role="dialog"
         aria-modal="true"
         [attr.aria-label]="t('applications.views.list')"
-        class="bg-base-100 border-base-300 absolute inset-y-0 right-0 flex w-full flex-col border-l shadow-xs sm:w-[640px]"
+        class="bg-base-100 border-base-300 absolute inset-y-0 right-0 flex w-full flex-col overscroll-contain border-l shadow-xs sm:w-[640px]"
       >
         @switch (store.state()) {
           @case ('loading') {
