@@ -25,6 +25,7 @@ export class ApplicationsStore {
   private readonly listState = signal<ListState>('loading');
   private readonly loadedQuery = signal('');
   private readonly refreshingState = signal(false);
+  private readonly refreshFailedState = signal(false);
 
   private readonly typing = new Subject<void>();
   private readonly requests = new Subject<ListParams>();
@@ -34,6 +35,7 @@ export class ApplicationsStore {
   readonly items = this.itemList.asReadonly();
   readonly state = this.listState.asReadonly();
   readonly refreshing = this.refreshingState.asReadonly();
+  readonly refreshFailed = this.refreshFailedState.asReadonly();
 
   // Judged by the phrase the shown list was loaded with, not the one being typed.
   readonly isEmpty = computed(
@@ -57,9 +59,12 @@ export class ApplicationsStore {
         // switchMap drops superseded requests, so any result that arrives is the latest one.
         this.refreshingState.set(false);
         if (!result.ok) {
-          this.listState.set('error');
+          // Rows already on screen stay; the full error view is only for when there is nothing to show.
+          if (this.listState() === 'ready') this.refreshFailedState.set(true);
+          else this.listState.set('error');
           return;
         }
+        this.refreshFailedState.set(false);
         this.itemList.set(result.items);
         this.loadedQuery.set(result.q);
         this.listState.set('ready');
@@ -93,7 +98,12 @@ export class ApplicationsStore {
     this.reload();
   }
 
+  dismissRefreshError(): void {
+    this.refreshFailedState.set(false);
+  }
+
   reload(): void {
+    this.refreshFailedState.set(false);
     // Keep showing the current rows while refreshing; only a first load or a retry shows loading.
     if (this.listState() === 'error') this.listState.set('loading');
     this.requests.next({

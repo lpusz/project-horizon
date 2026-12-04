@@ -23,6 +23,8 @@ export class ApplicationDrawerStore {
   private readonly savingState = signal(false);
   private readonly changeCount = signal(0);
   private pendingId: string | null = null;
+  // Bumped whenever the shown details change hands, so a slow refresh cannot overwrite newer data.
+  private generation = 0;
 
   readonly mode = this.modeState.asReadonly();
   readonly details = this.detailsState.asReadonly();
@@ -40,6 +42,7 @@ export class ApplicationDrawerStore {
   }
 
   openCreate(): void {
+    this.generation++;
     this.pendingId = null;
     this.detailsState.set(null);
     this.loadState.set('ready');
@@ -47,15 +50,18 @@ export class ApplicationDrawerStore {
   }
 
   startEdit(): void {
+    this.generation++;
     if (this.detailsState()) this.modeState.set('edit');
   }
 
   cancelEdit(): void {
+    this.generation++;
     if (this.detailsState()) this.modeState.set('view');
     else this.close();
   }
 
   close(): void {
+    this.generation++;
     this.pendingId = null;
     this.modeState.set('closed');
     this.detailsState.set(null);
@@ -67,11 +73,10 @@ export class ApplicationDrawerStore {
     const current = this.detailsState();
     if (this.modeState() !== 'view' || !current) return;
     const id = current.id;
+    const started = ++this.generation;
     this.api.get(id).subscribe({
       next: (details) => {
-        if (this.modeState() === 'view' && this.detailsState()?.id === id) {
-          this.detailsState.set(details);
-        }
+        if (started === this.generation) this.detailsState.set(details);
       },
       error: () => undefined,
     });
@@ -90,6 +95,7 @@ export class ApplicationDrawerStore {
     this.savingState.set(true);
     return request.pipe(
       tap((saved) => {
+        this.generation++;
         this.detailsState.set(saved);
         this.pendingId = saved.id;
         this.loadState.set('ready');
@@ -137,6 +143,7 @@ export class ApplicationDrawerStore {
   }
 
   private open(id: string, mode: DrawerMode): void {
+    this.generation++;
     this.pendingId = id;
     this.modeState.set(mode);
     this.detailsState.set(null);
@@ -160,6 +167,7 @@ export class ApplicationDrawerStore {
     return call(id).pipe(
       switchMap(() => this.api.get(id)),
       tap((details) => {
+        this.generation++;
         if (this.detailsState()?.id === id) this.detailsState.set(details);
         this.bump();
       }),

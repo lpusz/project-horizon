@@ -39,6 +39,15 @@
       (addClicked)="drawer.openCreate()"
     />
 
+    @if (store.refreshFailed()) {
+      <div role="alert" class="alert alert-warning mb-3 py-2 text-sm">
+        <span>{{ t('applications.list.refreshError') }}</span>
+        <button type="button" class="btn btn-ghost btn-xs" (click)="store.dismissRefreshError()">
+          {{ t('common.close') }}
+        </button>
+      </div>
+    }
+
     @switch (store.state()) {
       @case ('loading') {
         <div class="flex flex-col gap-2" aria-busy="true">

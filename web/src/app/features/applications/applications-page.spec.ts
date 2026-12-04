@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { Subject, of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import pl from '../../../../public/i18n/pl.json';
 import { AuthService } from '../../core/auth/auth.service';
 import { ApplicationDrawerStore } from './data/application-drawer.store';
@@ -209,6 +209,17 @@ describe('ApplicationsPage', () => {
       await fixture.whenStable();
       expect(refreshButton().disabled).toBe(false);
       expect(text()).toContain('Data Engineer');
+    });
+
+    it('a failed refresh keeps the rows and shows a warning', async () => {
+      await render();
+      api.list.mockReturnValue(throwError(() => new Error('down')));
+      refreshButton().click();
+      await fixture.whenStable();
+      expect(text()).toContain('Nie udało się odświeżyć listy. Spróbuj ponownie.');
+      expect(text()).toContain('Backend Developer');
+      expect(host.querySelector('.skeleton')).toBeNull();
+      expect(refreshButton().disabled).toBe(false);
     });
 
     it('refreshes the open drawer details in view mode', async () => {

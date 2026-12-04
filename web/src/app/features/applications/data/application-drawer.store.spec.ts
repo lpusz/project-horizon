@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { ApplicationsApi } from './applications.api';
 import { ApplicationDrawerStore } from './application-drawer.store';
 import { ApplicationDetails, ApplicationInput } from './applications.types';
@@ -166,6 +166,41 @@ describe('ApplicationDrawerStore', () => {
       expect(store.details()?.id).toBe('a1');
       expect(store.state()).toBe('ready');
       expect(store.mode()).toBe('view');
+    });
+  });
+
+  describe('late refresh responses', () => {
+    const stale = () => {
+      store.openView('a1');
+      const late = new Subject<ApplicationDetails>();
+      api.get.mockReturnValueOnce(late);
+      store.refresh();
+      return late;
+    };
+
+    it('do not overwrite details saved in the meantime', () => {
+      const late = stale();
+      store.startEdit();
+      api.update.mockReturnValue(of({ ...details(), notes: 'saved' }));
+      store.save(input).subscribe();
+      expect(store.mode()).toBe('view');
+      late.next({ ...details(), notes: 'stale' });
+      expect(store.details()?.notes).toBe('saved');
+    });
+
+    it('are ignored after closing', () => {
+      const late = stale();
+      store.close();
+      late.next(details());
+      expect(store.details()).toBeNull();
+    });
+
+    it('are ignored after opening another application', () => {
+      const late = stale();
+      api.get.mockReturnValue(of(details('b2')));
+      store.openView('b2');
+      late.next({ ...details(), notes: 'stale' });
+      expect(store.details()?.id).toBe('b2');
     });
   });
 });

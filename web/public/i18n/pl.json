@@ -111,7 +111,8 @@
         "title": "Nie udało się pobrać aplikacji",
         "description": "Sprawdź połączenie i spróbuj ponownie."
       },
-      "loading": "Ładowanie aplikacji"
+      "loading": "Ładowanie aplikacji",
+      "refreshError": "Nie udało się odświeżyć listy. Spróbuj ponownie."
     },
     "drawer": {
       "createTitle": "Nowa aplikacja",

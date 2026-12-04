@@ -184,4 +184,39 @@ describe('ApplicationsStore', () => {
       expect(store.refreshing()).toBe(false);
     });
   });
+
+  describe('failed reload with rows on screen', () => {
+    it('keeps items and state ready, flags refreshFailed, and refreshing clears', () => {
+      create();
+      api.list.mockReturnValueOnce(throwError(() => new Error('down')));
+      store.refresh();
+      expect(store.state()).toBe('ready');
+      expect(store.items()).toHaveLength(1);
+      expect(store.refreshFailed()).toBe(true);
+      expect(store.refreshing()).toBe(false);
+    });
+
+    it('a first-load failure still shows the error view', () => {
+      api.list.mockReturnValueOnce(throwError(() => new Error('down')));
+      create();
+      expect(store.state()).toBe('error');
+      expect(store.refreshFailed()).toBe(false);
+    });
+
+    it('the next successful refresh clears the flag', () => {
+      create();
+      api.list.mockReturnValueOnce(throwError(() => new Error('down')));
+      store.refresh();
+      store.refresh();
+      expect(store.refreshFailed()).toBe(false);
+    });
+
+    it('can be dismissed', () => {
+      create();
+      api.list.mockReturnValueOnce(throwError(() => new Error('down')));
+      store.refresh();
+      store.dismissRefreshError();
+      expect(store.refreshFailed()).toBe(false);
+    });
+  });
 });
