@@ -174,6 +174,77 @@
         ]
       }
     },
+    "/api/api-keys": {
+      "get": {
+        "operationId": "ApiKeysController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "api-keys"
+        ]
+      },
+      "post": {
+        "operationId": "ApiKeysController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "api-keys"
+        ]
+      }
+    },
+    "/api/api-keys/{id}": {
+      "delete": {
+        "operationId": "ApiKeysController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "api-keys"
+        ]
+      }
+    },
     "/api/applications": {
       "get": {
         "operationId": "ApplicationsController_list",
@@ -250,10 +321,12 @@
                   "appliedOn": {
                     "type": "string",
                     "format": "date",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "Date applied, YYYY-MM-DD"
                   },
                   "status": {
                     "default": "no_response",
+                    "description": "One of: no_response (Brak odpowiedzi), in_progress (W procesie), offer (Oferta), rejected (Odrzucono), closed (Zamknięty) (default no_response)",
                     "type": "string",
                     "enum": [
                       "no_response",
@@ -265,6 +338,7 @@
                   },
                   "engagement": {
                     "default": "medium",
+                    "description": "Your interest level, one of: low, medium, high (default medium)",
                     "type": "string",
                     "enum": [
                       "low",
@@ -275,6 +349,7 @@
                   "positionCategory": {
                     "default": null,
                     "nullable": true,
+                    "description": "One of: employee, manager; or null",
                     "type": "string",
                     "enum": [
                       "employee",
@@ -289,6 +364,7 @@
                     "maximum": 100000000
                   },
                   "employmentTypes": {
+                    "description": "List of: uop, b2b",
                     "maxItems": 10,
                     "type": "array",
                     "items": {
@@ -300,6 +376,7 @@
                     }
                   },
                   "workModes": {
+                    "description": "List of: onsite, hybrid, remote",
                     "maxItems": 10,
                     "type": "array",
                     "items": {
@@ -407,7 +484,8 @@
                   "appliedOn": {
                     "type": "string",
                     "format": "date",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "Date applied, YYYY-MM-DD"
                   },
                   "status": {
                     "type": "string",
@@ -417,7 +495,8 @@
                       "offer",
                       "rejected",
                       "closed"
-                    ]
+                    ],
+                    "description": "One of: no_response (Brak odpowiedzi), in_progress (W procesie), offer (Oferta), rejected (Odrzucono), closed (Zamknięty)"
                   },
                   "engagement": {
                     "type": "string",
@@ -425,10 +504,12 @@
                       "low",
                       "medium",
                       "high"
-                    ]
+                    ],
+                    "description": "Your interest level, one of: low, medium, high"
                   },
                   "positionCategory": {
                     "nullable": true,
+                    "description": "One of: employee, manager; or null",
                     "type": "string",
                     "enum": [
                       "employee",
@@ -442,6 +523,7 @@
                     "maximum": 100000000
                   },
                   "employmentTypes": {
+                    "description": "List of: uop, b2b",
                     "maxItems": 10,
                     "type": "array",
                     "items": {
@@ -453,6 +535,7 @@
                     }
                   },
                   "workModes": {
+                    "description": "List of: onsite, hybrid, remote",
                     "maxItems": 10,
                     "type": "array",
                     "items": {

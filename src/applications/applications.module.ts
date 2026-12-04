@@ -11,6 +11,10 @@ import { HistoryService } from './history/history.service.js';
 import { LinksController } from './links/links.controller.js';
 import { LinksRepository } from './links/links.repository.js';
 import { LinksService } from './links/links.service.js';
+import { ApplicationsTools } from './mcp/applications.tools.js';
+import { FilesTools } from './mcp/files.tools.js';
+import { HistoryTools } from './mcp/history.tools.js';
+import { LinksTools } from './mcp/links.tools.js';
 
 @Module({
   controllers: [
@@ -28,6 +32,10 @@ import { LinksService } from './links/links.service.js';
     LinksService,
     FilesRepository,
     FilesService,
+    ApplicationsTools,
+    HistoryTools,
+    LinksTools,
+    FilesTools,
   ],
 })
 export class ApplicationsModule {}

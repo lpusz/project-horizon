@@ -88,6 +88,8 @@ Host horizon
 
 Then `ssh -N horizon`. Open the app at `http://localhost:8080` (the status page shows the frontend, backend and database).
 
+To let an AI assistant work with your applications over MCP through the same tunnel, see [`mcp.md`](mcp.md).
+
 ## 5. Adminer
 
 Open `http://localhost:8081` and log in with: System `PostgreSQL`, Server `db`, and the user, password and database from `.env`.

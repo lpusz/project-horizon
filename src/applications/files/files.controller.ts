@@ -2,12 +2,9 @@ import { CurrentUser } from '@nestjs/authentication';
 import {
   Controller,
   Delete,
-  FileTypeValidator,
   Get,
   HttpCode,
-  MaxFileSizeValidator,
   Param,
-  ParseFilePipe,
   Post,
   StreamableFile,
   UploadedFile,
@@ -19,14 +16,7 @@ import { idParam } from '../applications.schemas.js';
 import type { ApplicationFile } from '../applications.types.js';
 import { contentDisposition } from './file-name.js';
 import { FilesService, type UploadedFileData } from './files.service.js';
-import { ALLOWED_FILE_TYPE_PATTERN, MAX_FILE_BYTES } from './upload.config.js';
-
-const uploadPipe = new ParseFilePipe({
-  validators: [
-    new MaxFileSizeValidator({ maxSize: MAX_FILE_BYTES }),
-    new FileTypeValidator({ fileType: ALLOWED_FILE_TYPE_PATTERN }),
-  ],
-});
+import { MAX_FILE_BYTES, uploadPipe } from './upload.config.js';
 
 @ApiTags('applications')
 @Controller('applications/:applicationId/files')

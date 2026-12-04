@@ -1,0 +1,56 @@
+<div
+  *transloco="let t"
+  class="modal modal-open"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="generate-key-title"
+  (keydown.escape)="$event.stopPropagation(); cancel()"
+>
+  <form
+    class="modal-box border-base-300 rounded-lg border shadow-xs"
+    (submit)="$event.preventDefault(); submit()"
+    novalidate
+  >
+    <h2 id="generate-key-title" class="text-lg font-semibold tracking-tight">
+      {{ t('apiKeys.generate') }}
+    </h2>
+    <label class="mt-3 flex flex-col gap-1 text-sm font-medium" for="generate-key-name">
+      {{ t('apiKeys.form.name') }}
+      <input
+        #field
+        id="generate-key-name"
+        type="text"
+        class="input input-sm border-base-300 w-full font-normal"
+        [class.input-error]="touched() && !name().trim()"
+        [attr.maxlength]="nameMax"
+        [placeholder]="t('apiKeys.form.placeholder')"
+        [value]="name()"
+        (input)="setName($event)"
+      />
+    </label>
+    @if (touched() && !name().trim()) {
+      <p class="text-error mt-1 text-xs" role="alert">{{ t('apiKeys.form.required') }}</p>
+    }
+    @if (failure(); as kind) {
+      <div role="alert" aria-live="polite" class="alert alert-error alert-soft mt-3 text-sm">
+        {{ kind === 'limit' ? t('apiKeys.form.limit') : t('apiKeys.form.error') }}
+      </div>
+    }
+    <div class="modal-action">
+      <button
+        type="button"
+        class="btn btn-outline border-base-300 btn-sm font-medium"
+        (click)="cancel()"
+      >
+        {{ t('common.cancel') }}
+      </button>
+      <button type="submit" class="btn btn-primary btn-sm font-medium" [disabled]="busy()">
+        @if (busy()) {
+          <span class="loading loading-spinner loading-xs"></span>
+        }
+        {{ t('apiKeys.form.submit') }}
+      </button>
+    </div>
+  </form>
+  <div class="modal-backdrop" aria-hidden="true" (click)="cancel()"></div>
+</div>

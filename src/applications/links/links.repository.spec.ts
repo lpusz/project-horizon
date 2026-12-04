@@ -5,7 +5,7 @@ import {
   type TestDatabase,
 } from '../../database/test-database.testing.js';
 import { ApplicationsRepository } from '../applications.repository.js';
-import { applications } from '../applications.schema.js';
+import { applicationLinks, applications } from '../applications.schema.js';
 import { LinksRepository } from './links.repository.js';
 
 describe('LinksRepository', () => {
@@ -105,7 +105,15 @@ describe('LinksRepository', () => {
 
   it('listFor returns links in the order they were added', async () => {
     await links.create(aliceId, applicationId, { ...link, label: 'first' });
-    await links.create(aliceId, applicationId, { ...link, label: 'second' });
+    const second = await links.create(aliceId, applicationId, {
+      ...link,
+      label: 'second',
+    });
+    // now() has ms resolution, so two quick inserts can tie and the random id decides.
+    await test.db
+      .update(applicationLinks)
+      .set({ createdAt: new Date(Date.now() + 60_000) })
+      .where(eq(applicationLinks.id, second?.id ?? ''));
     const labels = (await links.listFor(aliceId, applicationId)).map(
       (l) => l.label,
     );

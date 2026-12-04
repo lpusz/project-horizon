@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { ApplicationsApi } from './applications.api';
 import { ApplicationDrawerStore } from './application-drawer.store';
 import { ApplicationDetails, ApplicationInput } from './applications.types';
@@ -135,5 +135,79 @@ describe('ApplicationDrawerStore', () => {
     });
     expect(store.details()?.history).toHaveLength(1);
     expect(store.changes()).toBe(1);
+  });
+
+  describe('refresh', () => {
+    it('in view mode replaces the details without a loading state', () => {
+      store.openView('a1');
+      api.get.mockReturnValue(of({ ...details(), notes: 'fresh' }));
+      store.refresh();
+      expect(store.details()?.notes).toBe('fresh');
+      expect(store.state()).toBe('ready');
+    });
+
+    it('in edit or create mode sends no request', () => {
+      store.openEdit('a1');
+      api.get.mockClear();
+      store.refresh();
+      expect(api.get).not.toHaveBeenCalled();
+      store.openCreate();
+      store.refresh();
+      expect(api.get).not.toHaveBeenCalled();
+      store.close();
+      store.refresh();
+      expect(api.get).not.toHaveBeenCalled();
+    });
+
+    it('a failed refresh keeps the shown details', () => {
+      store.openView('a1');
+      api.get.mockReturnValue(throwError(() => new Error('down')));
+      store.refresh();
+      expect(store.details()?.id).toBe('a1');
+      expect(store.state()).toBe('ready');
+      expect(store.mode()).toBe('view');
+    });
+  });
+
+  describe('late refresh responses', () => {
+    const stale = () => {
+      store.openView('a1');
+      const late = new Subject<ApplicationDetails>();
+      api.get.mockReturnValueOnce(late);
+      store.refresh();
+      return late;
+    };
+
+    it('do not overwrite details saved in the meantime', () => {
+      const late = stale();
+      store.startEdit();
+      api.update.mockReturnValue(of({ ...details(), notes: 'saved' }));
+      store.save(input).subscribe();
+      expect(store.mode()).toBe('view');
+      late.next({ ...details(), notes: 'stale' });
+      expect(store.details()?.notes).toBe('saved');
+    });
+
+    it('are ignored after starting an edit', () => {
+      const late = stale();
+      store.startEdit();
+      late.next({ ...details(), notes: 'stale' });
+      expect(store.details()?.notes).toBe('');
+    });
+
+    it('are ignored after closing', () => {
+      const late = stale();
+      store.close();
+      late.next(details());
+      expect(store.details()).toBeNull();
+    });
+
+    it('are ignored after opening another application', () => {
+      const late = stale();
+      api.get.mockReturnValue(of(details('b2')));
+      store.openView('b2');
+      late.next({ ...details(), notes: 'stale' });
+      expect(store.details()?.id).toBe('b2');
+    });
   });
 });
