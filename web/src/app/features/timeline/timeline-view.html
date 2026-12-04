@@ -1,0 +1,522 @@
+<section class="flex flex-col gap-4 pt-5" *transloco="let t">
+  <!-- Header & urgency presets -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-semibold tracking-tight">{{ t('timeline.title') }}</h1>
+      <p class="text-base-content/65 text-xs">{{ t('timeline.subtitle') }}</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Zoom selector (tablet/desktop) -->
+      <div
+        class="join hidden md:inline-flex"
+        role="group"
+        [attr.aria-label]="t('timeline.zoom.label')"
+      >
+        @for (option of zoomOptions; track option) {
+          <button
+            type="button"
+            class="btn btn-xs join-item font-medium"
+            [class.btn-primary]="zoom() === option"
+            [class.btn-outline]="zoom() !== option"
+            [class.border-base-300]="zoom() !== option"
+            [attr.aria-pressed]="zoom() === option"
+            (click)="setZoom(option)"
+          >
+            {{ t('timeline.zoom.' + option) }}
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-outline btn-xs border-base-300 hidden font-medium md:inline-flex"
+        (click)="scrollToToday()"
+      >
+        <span class="bg-accent inline-block size-1.5 rounded-full" aria-hidden="true"></span>
+        {{ t('timeline.today') }}
+      </button>
+
+      <label class="label cursor-pointer gap-2 py-0 text-xs">
+        <input
+          type="checkbox"
+          class="toggle toggle-xs"
+          [checked]="includeFinished()"
+          (change)="toggleFinished()"
+        />
+        <span>{{ t('timeline.showFinished') }}</span>
+      </label>
+
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs font-medium"
+        [disabled]="state() === 'loading'"
+        (click)="reload()"
+      >
+        {{ t('timeline.refresh') }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Urgency presets & light filters -->
+  @if (!isEmpty()) {
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div
+        class="flex flex-wrap items-center gap-1.5"
+        role="group"
+        [attr.aria-label]="t('timeline.presets.label')"
+      >
+        <button
+          type="button"
+          class="btn btn-xs gap-1.5 font-medium"
+          [class.btn-primary]="preset() === 'all_active'"
+          [class.btn-outline]="preset() !== 'all_active'"
+          [class.border-base-300]="preset() !== 'all_active'"
+          [attr.aria-pressed]="preset() === 'all_active'"
+          (click)="selectPreset('all_active')"
+        >
+          {{ t('timeline.presets.allActive') }}
+          <span class="badge badge-xs tabular-nums">{{ presetCounts().all_active }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-xs gap-1.5 font-medium"
+          [class.btn-warning]="preset() === 'follow_up'"
+          [class.btn-outline]="preset() !== 'follow_up'"
+          [class.border-base-300]="preset() !== 'follow_up'"
+          [attr.aria-pressed]="preset() === 'follow_up'"
+          (click)="selectPreset('follow_up')"
+        >
+          {{ t('timeline.presets.followUp') }}
+          <span class="badge badge-xs tabular-nums">{{ presetCounts().follow_up }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-xs gap-1.5 font-medium"
+          [class.btn-neutral]="preset() === 'stale'"
+          [class.btn-outline]="preset() !== 'stale'"
+          [class.border-base-300]="preset() !== 'stale'"
+          [attr.aria-pressed]="preset() === 'stale'"
+          (click)="selectPreset('stale')"
+        >
+          {{ t('timeline.presets.stale') }}
+          <span class="badge badge-xs tabular-nums">{{ presetCounts().stale }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-xs gap-1.5 font-medium"
+          [class.btn-success]="preset() === 'in_progress'"
+          [class.btn-outline]="preset() !== 'in_progress'"
+          [class.border-base-300]="preset() !== 'in_progress'"
+          [attr.aria-pressed]="preset() === 'in_progress'"
+          (click)="selectPreset('in_progress')"
+        >
+          {{ t('timeline.presets.inProgress') }}
+          <span class="badge badge-xs tabular-nums">{{ presetCounts().in_progress }}</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          type="search"
+          class="input input-xs border-base-300 w-44"
+          [value]="searchQuery()"
+          [placeholder]="t('timeline.searchPlaceholder')"
+          [attr.aria-label]="t('timeline.searchPlaceholder')"
+          (input)="setSearchQuery($any($event.target).value)"
+        />
+
+        <select
+          class="select select-xs border-base-300"
+          [value]="engagement()"
+          [attr.aria-label]="t('timeline.engagementFilter')"
+          (change)="setEngagement($any($event.target).value)"
+        >
+          <option value="all">{{ t('timeline.allEngagements') }}</option>
+          @for (item of engagements; track item) {
+            <option [value]="item">{{ t('applications.engagement.' + item) }}</option>
+          }
+        </select>
+
+        <select
+          class="select select-xs border-base-300"
+          [value]="sortMode()"
+          [attr.aria-label]="t('timeline.sort.label')"
+          (change)="setSortMode($any($event.target).value)"
+        >
+          <option value="appliedOn">{{ t('timeline.sort.appliedOn') }}</option>
+          <option value="urgency">{{ t('timeline.sort.urgency') }}</option>
+        </select>
+      </div>
+    </div>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="flex flex-col gap-2.5" aria-busy="true">
+        <span class="sr-only" role="status">{{ t('timeline.loading') }}</span>
+        <div class="skeleton h-10 w-full"></div>
+        @for (row of skeletonRows; track row) {
+          <div class="skeleton h-12 w-full"></div>
+        }
+      </div>
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center gap-3 py-16 text-center" role="alert">
+        <h2 class="text-lg font-semibold tracking-tight">{{ t('timeline.error.title') }}</h2>
+        <p class="text-base-content/65 text-sm">{{ t('timeline.error.description') }}</p>
+        <button
+          type="button"
+          class="btn btn-outline btn-sm border-base-300 font-medium"
+          (click)="reload()"
+        >
+          {{ t('common.retry') }}
+        </button>
+      </div>
+    }
+
+    @default {
+      @if (isEmpty()) {
+        <div class="flex flex-col items-center gap-3 py-16 text-center">
+          <h2 class="text-lg font-semibold tracking-tight">{{ t('timeline.empty.title') }}</h2>
+          <p class="text-base-content/65 max-w-md text-sm">{{ t('timeline.empty.description') }}</p>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button
+              type="button"
+              class="btn btn-primary btn-sm font-medium"
+              (click)="addApplication.emit()"
+            >
+              {{ t('timeline.empty.addAction') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline btn-sm border-base-300 font-medium"
+              (click)="switchToList.emit()"
+            >
+              {{ t('timeline.empty.listAction') }}
+            </button>
+          </div>
+        </div>
+      } @else if (hasNoResults()) {
+        <div
+          class="border-base-300 bg-base-100 flex flex-col items-center gap-3 rounded-lg border py-14 text-center"
+        >
+          <h2 class="text-base font-semibold tracking-tight">
+            {{
+              hasOnlyFinished()
+                ? t('timeline.noResults.onlyFinishedTitle')
+                : t('timeline.noResults.filteredTitle')
+            }}
+          </h2>
+          <p class="text-base-content/65 max-w-md text-xs">
+            {{
+              hasOnlyFinished()
+                ? t('timeline.noResults.onlyFinishedDescription')
+                : t('timeline.noResults.filteredDescription')
+            }}
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            @if (hasOnlyFinished()) {
+              <button
+                type="button"
+                class="btn btn-outline btn-sm border-base-300 font-medium"
+                (click)="toggleFinished()"
+              >
+                {{ t('timeline.showFinished') }}
+              </button>
+            }
+            @if (hasActiveFilters()) {
+              <button
+                type="button"
+                class="btn btn-outline btn-sm border-base-300 font-medium"
+                (click)="resetFilters()"
+              >
+                {{ t('applications.filters.clearAll') }}
+              </button>
+            }
+          </div>
+        </div>
+      } @else {
+        <!-- Mobile (<768px): dedicated adaptive card layout -->
+        <div class="md:hidden">
+          <app-timeline-mobile-cards
+            [rows]="rows()"
+            (opened)="openApplication.emit($event)"
+          />
+        </div>
+
+        <!-- Tablet & Desktop (>=768px): split sticky roadmap grid -->
+        <div class="border-base-300 bg-base-100 hidden overflow-hidden rounded-lg border md:block">
+          <div
+            #timelineScroll
+            class="relative max-h-[68vh] overflow-auto"
+            (mouseleave)="clearInspection()"
+          >
+            <div class="min-w-max">
+              <!-- Sticky Date Header -->
+              <div class="border-base-300 bg-base-100 sticky top-0 z-20 flex border-b">
+                <div
+                  #stickyCol
+                  class="border-base-300 bg-base-100 sticky left-0 z-30 flex w-48 shrink-0 items-end border-r px-3 py-2 text-xs font-semibold lg:w-64"
+                >
+                  {{ t('timeline.columns.application') }}
+                </div>
+
+                <div
+                  class="relative shrink-0 select-none"
+                  [style.width.px]="axis().totalWidthPx"
+                >
+                  @if (axis().groups.length > 0) {
+                    <div class="border-base-300/70 relative h-6 border-b">
+                      @for (group of axis().groups; track group.key) {
+                        <div
+                          class="border-base-300/70 text-base-content/70 absolute top-0 bottom-0 truncate border-r px-2 text-[11px] leading-6 font-medium"
+                          [style.left.px]="group.leftPx"
+                          [style.width.px]="group.widthPx"
+                        >
+                          {{ group.label }}
+                        </div>
+                      }
+                    </div>
+                  }
+
+                  <div class="relative h-8">
+                    @for (tick of axis().ticks; track tick.key) {
+                      <div
+                        class="border-base-300/50 absolute top-0 bottom-0 flex flex-col items-center justify-center border-r text-[11px] tabular-nums"
+                        [class.bg-base-200/60]="tick.isWeekend"
+                        [class.text-accent]="tick.isToday"
+                        [class.font-semibold]="tick.isToday"
+                        [class.text-base-content/65]="!tick.isToday"
+                        [style.left.px]="tick.leftPx"
+                        [style.width.px]="tick.widthPx"
+                      >
+                        <span>{{ tick.label }}</span>
+                        @if (tick.subLabel) {
+                          <span class="text-[9px] leading-none opacity-70">{{ tick.subLabel }}</span>
+                        }
+                      </div>
+                    }
+
+                    <!-- Today pill in header -->
+                    <div
+                      class="bg-accent text-accent-content pointer-events-none absolute top-0.5 z-10 -translate-x-1/2 rounded-full px-1.5 py-0.5 text-[10px] leading-none font-semibold whitespace-nowrap tabular-nums"
+                      [style.left.px]="axis().todayPx"
+                    >
+                      {{ t('timeline.today') }} · {{ todayShort() }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Timeline Rows -->
+              <div class="relative">
+                @for (row of rows(); track row.app.id) {
+                  <div
+                    class="border-base-300/60 hover:bg-base-200/35 group flex border-b last:border-b-0"
+                  >
+                    <!-- Sticky Left Application Cell -->
+                    <button
+                      type="button"
+                      class="border-base-300 bg-base-100 group-hover:bg-base-200/60 focus-visible:outline-accent sticky left-0 z-10 flex w-48 shrink-0 flex-col justify-center gap-0.5 border-r px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 lg:w-64"
+                      (click)="openApplication.emit(row.app.id)"
+                      (mouseenter)="inspectRow(row)"
+                      (focus)="inspectRow(row)"
+                    >
+                      <div class="flex items-center justify-between gap-1.5">
+                        <span class="truncate text-xs font-semibold">{{ row.app.company }}</span>
+                        <span
+                          class="inline-block size-2 shrink-0 rounded-full"
+                          [class.bg-warning]="row.app.status === 'no_response'"
+                          [class.bg-success]="row.app.status === 'in_progress'"
+                          [class.bg-info]="row.app.status === 'offer'"
+                          [class.bg-error]="row.app.status === 'rejected'"
+                          [class.bg-neutral]="row.app.status === 'closed'"
+                          [attr.title]="t('applications.status.' + row.app.status)"
+                        ></span>
+                      </div>
+                      <div class="text-base-content/65 truncate text-[11px]">
+                        {{ row.app.position }}
+                      </div>
+                    </button>
+
+                    <!-- Right Timeline Track -->
+                    <div
+                      class="relative h-14 shrink-0"
+                      [style.width.px]="axis().totalWidthPx"
+                    >
+                      <!-- Weekend shading in Day zoom -->
+                      @if (zoom() === 'day') {
+                        @for (tick of axis().ticks; track tick.key) {
+                          @if (tick.isWeekend) {
+                            <div
+                              class="bg-base-200/55 pointer-events-none absolute top-0 bottom-0"
+                              [style.left.px]="tick.leftPx"
+                              [style.width.px]="tick.widthPx"
+                            ></div>
+                          }
+                        }
+                      }
+
+                      <!-- Vertical Today indicator line -->
+                      <div
+                        class="bg-accent/70 pointer-events-none absolute top-0 bottom-0 z-10 w-0.5 -translate-x-1/2"
+                        [style.left.px]="axis().todayPx"
+                        aria-hidden="true"
+                      ></div>
+
+                      <!-- Clickable Lifecycle Bar -->
+                      <button
+                        type="button"
+                        class="focus-visible:outline-accent absolute top-3.5 h-7 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2"
+                        [style.left.px]="row.barLeftPx"
+                        [style.width.px]="row.barWidthPx"
+                        [attr.aria-label]="row.app.company + ' — ' + row.app.position"
+                        (click)="openApplication.emit(row.app.id)"
+                        (mouseenter)="inspectRow(row)"
+                        (focus)="inspectRow(row)"
+                      >
+                        @for (seg of row.segments; track $index) {
+                          <span
+                            class="absolute top-0 bottom-0 block border first:rounded-l last:rounded-r"
+                            [class]="segmentClass(seg.kind)"
+                            [style.left.px]="seg.leftPx - row.barLeftPx"
+                            [style.width.px]="seg.widthPx"
+                          ></span>
+                        }
+
+                        @if (row.followUpMarkerPx !== null) {
+                          <span
+                            class="bg-warning pointer-events-none absolute -top-0.5 -bottom-0.5 w-0.5"
+                            [style.left.px]="row.followUpMarkerPx - row.barLeftPx"
+                            [attr.title]="t('timeline.markers.day14', { date: formatDate(row.followUpIso) })"
+                          ></span>
+                        }
+
+                        @if (row.expiryMarkerPx !== null) {
+                          <span
+                            class="bg-base-content/60 pointer-events-none absolute -top-0.5 -bottom-0.5 w-0.5"
+                            [style.left.px]="row.expiryMarkerPx - row.barLeftPx"
+                            [attr.title]="t('timeline.markers.day30', { date: formatDate(row.expiryIso) })"
+                          ></span>
+                        }
+
+                        @if (row.reachedProcessMarkerPx !== null) {
+                          <span
+                            class="bg-success border-base-100 pointer-events-none absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border"
+                            [style.left.px]="row.reachedProcessMarkerPx - row.barLeftPx"
+                            [attr.title]="t('timeline.markers.reachedProcess')"
+                          ></span>
+                        }
+                      </button>
+
+                      <!-- History Milestones -->
+                      @for (group of row.milestones; track group.dateIso) {
+                        <button
+                          type="button"
+                          class="border-base-100 focus-visible:outline-accent absolute top-1/2 z-20 flex size-4 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 text-[9px] font-bold shadow-xs transition-transform hover:scale-125 focus-visible:outline-2"
+                          [class.bg-accent]="group.isFuture"
+                          [class.text-accent-content]="group.isFuture"
+                          [class.bg-primary]="!group.isFuture"
+                          [class.text-primary-content]="!group.isFuture"
+                          [style.left.px]="group.leftPx"
+                          [attr.aria-label]="formatDate(group.dateIso) + ': ' + group.entries[0]?.content"
+                          (click)="openApplication.emit(row.app.id)"
+                          (mouseenter)="inspectMilestone(row, group)"
+                          (focus)="inspectMilestone(row, group)"
+                        >
+                          @if (group.entries.length > 1) {
+                            <span class="tabular-nums">{{ group.entries.length }}</span>
+                          }
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Context Detail Strip (hover / focus tooltip info without clipping inside scroll) -->
+          <div
+            class="border-base-300 bg-base-200/45 flex min-h-10 flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2 text-xs"
+            aria-live="polite"
+          >
+            @if (inspectedMilestone(); as ms) {
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="font-semibold">{{ ms.row.app.company }}</span>
+                <span class="badge badge-xs badge-soft badge-info tabular-nums">
+                  {{ formatDate(ms.group.dateIso) }}
+                </span>
+                @for (entry of ms.group.entries; track entry.id) {
+                  <span class="text-base-content/80">• {{ entry.content }}</span>
+                }
+              </div>
+            } @else if (inspectedRow(); as detail) {
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="font-semibold">{{ detail.app.company }}</span>
+                <span class="text-base-content/70">{{ detail.app.position }}</span>
+                <app-status-badge [status]="detail.app.status" />
+                <app-engagement-badge [engagement]="detail.app.engagement" />
+                <span class="text-base-content/70 tabular-nums">
+                  {{ t('timeline.tooltip.appliedOn', { date: formatDate(detail.app.appliedOn), days: detail.elapsedDays }) }}
+                </span>
+                @if (detail.app.status === 'no_response') {
+                  <span class="text-base-content/70 tabular-nums">
+                    {{
+                      t('timeline.tooltip.windows', {
+                        followUp: formatDate(detail.followUpIso),
+                        expiry: formatDate(detail.expiryIso),
+                      })
+                    }}
+                  </span>
+                }
+              </div>
+            } @else {
+              <span class="text-base-content/55">{{ t('timeline.tooltip.hint') }}</span>
+            }
+          </div>
+        </div>
+
+        <!-- Compact Legend -->
+        <div
+          class="text-base-content/70 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs"
+          [attr.aria-label]="t('timeline.legend.label')"
+        >
+          <span class="inline-flex items-center gap-1.5">
+            <span class="bg-warning/25 border-warning/50 inline-block h-2.5 w-4 rounded-xs border"></span>
+            {{ t('timeline.legend.waiting') }}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="bg-warning/65 border-warning inline-block h-2.5 w-4 rounded-xs border"></span>
+            {{ t('timeline.legend.followUp') }}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="timeline-stale-hatch border-base-300 inline-block h-2.5 w-4 rounded-xs border"></span>
+            {{ t('timeline.legend.stale') }}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="bg-success/75 border-success inline-block h-2.5 w-4 rounded-xs border"></span>
+            {{ t('applications.status.in_progress') }}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="bg-info/80 border-info inline-block h-2.5 w-4 rounded-xs border"></span>
+            {{ t('applications.status.offer') }}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="bg-primary inline-block size-2.5 rounded-full"></span>
+            {{ t('timeline.legend.milestone') }}
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="bg-accent inline-block size-2.5 rounded-full"></span>
+            {{ t('timeline.legend.futureMilestone') }}
+          </span>
+        </div>
+      }
+    }
+  }
+</section>

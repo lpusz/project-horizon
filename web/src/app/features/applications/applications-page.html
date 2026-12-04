@@ -46,13 +46,43 @@
         </svg>
         {{ t('applications.views.list') }}
       </button>
+      <button
+        type="button"
+        role="tab"
+        class="tab gap-2 font-medium"
+        [class.tab-active]="activeView() === 'timeline'"
+        [attr.aria-selected]="activeView() === 'timeline'"
+        (click)="selectView('timeline')"
+      >
+        <svg
+          class="size-4"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M3 6h8M6 10h11M4 14h9" stroke-linecap="round" />
+        </svg>
+        {{ t('applications.views.timeline') }}
+      </button>
     </div>
 
     @if (activeView() === 'statistics') {
       <!-- Loaded on first open, keeping the statistics view out of the initial bundle. -->
       @defer (on immediate) {
         <app-statistics-view
-          [refreshTrigger]="drawer.changes()"
+          [refreshTrigger]="viewRefreshTrigger()"
+          (addApplication)="drawer.openCreate()"
+          (switchToList)="selectView('list')"
+        />
+      }
+    } @else if (activeView() === 'timeline') {
+      <!-- Loaded on first open, keeping the timeline view out of the initial bundle. -->
+      @defer (on immediate) {
+        <app-timeline-view
+          [refreshTrigger]="viewRefreshTrigger()"
+          (openApplication)="drawer.openView($event)"
           (addApplication)="drawer.openCreate()"
           (switchToList)="selectView('list')"
         />

@@ -48,7 +48,8 @@
     "views": {
       "label": "Widoki",
       "statistics": "Statystyki",
-      "list": "Lista"
+      "list": "Lista",
+      "timeline": "Oś czasu"
     },
     "toolbar": {
       "searchLabel": "Szukaj aplikacji",
@@ -320,6 +321,81 @@
         "reachedProcess": "Dotarło do procesu",
         "conversionRate": "Konwersja"
       }
+    }
+  },
+  "timeline": {
+    "title": "Oś czasu rekrutacji",
+    "subtitle": "Okna odpowiedzi (14 / 30 dni), statusy aktywnych procesów i kamienie milowe historii",
+    "loading": "Ładowanie osi czasu",
+    "refresh": "Odśwież",
+    "today": "Dziś",
+    "ended": "Zakończono",
+    "showFinished": "Pokaż zakończone",
+    "searchPlaceholder": "Filtruj firmę lub stanowisko...",
+    "engagementFilter": "Filtr zaangażowania",
+    "allEngagements": "Wszystkie zaangażowania",
+    "columns": {
+      "application": "Aplikacja"
+    },
+    "zoom": {
+      "label": "Skala osi czasu",
+      "day": "Dni",
+      "week": "Tygodnie",
+      "month": "Miesiące"
+    },
+    "presets": {
+      "label": "Szybkie filtry pilności",
+      "allActive": "Wszystkie aktywne",
+      "followUp": "Do follow-upu",
+      "stale": "Martwe tematy (> 30 dni)",
+      "inProgress": "W procesie"
+    },
+    "sort": {
+      "label": "Kolejność wierszy",
+      "appliedOn": "Data aplikacji (najnowsze)",
+      "urgency": "Priorytet i status"
+    },
+    "markers": {
+      "day14": "Dzień 14 · Czas na follow-up ({{date}})",
+      "day30": "Dzień 30 · Koniec okna odpowiedzi ({{date}})",
+      "reachedProcess": "Wejście w proces rekrutacyjny"
+    },
+    "cue": {
+      "waiting": "Dzień {{days}}/30 · Oczekiwanie na odpowiedź",
+      "followUp": "Dzień {{days}}/30 · Czas na follow-up",
+      "stale": "Dzień {{days}} · Martwy temat (> 30 dni)",
+      "inProgress": "W procesie od {{days}} dni",
+      "offer": "Oferta · {{days}} dni od aplikacji",
+      "finished": "Zakończono · złożono {{date}}"
+    },
+    "tooltip": {
+      "hint": "Najedź lub zaznacz pasek albo punkt historii, aby zobaczyć szczegóły. Kliknij, aby otworzyć kartę aplikacji.",
+      "appliedOn": "Złożono {{date}} (dzień {{days}})",
+      "windows": "Follow-up: {{followUp}} · Granica 30 dni: {{expiry}}"
+    },
+    "legend": {
+      "label": "Legenda osi czasu",
+      "waiting": "Oczekiwanie (0–14 dni)",
+      "followUp": "Follow-up (14–30 dni)",
+      "stale": "Martwy temat (> 30 dni)",
+      "milestone": "Wpis z historii",
+      "futureMilestone": "Zaplanowane zdarzenie"
+    },
+    "empty": {
+      "title": "Brak aplikacji na osi czasu",
+      "description": "Dodaj pierwszą aplikację rekrutacyjną, aby śledzić okna follow-up, terminy i kamienie milowe.",
+      "addAction": "Dodaj pierwszą aplikację",
+      "listAction": "Przejdź do listy"
+    },
+    "noResults": {
+      "onlyFinishedTitle": "Brak aktywnych aplikacji",
+      "onlyFinishedDescription": "Masz wyłącznie zakończone aplikacje. Włącz „Pokaż zakończone”, aby zobaczyć je na osi czasu.",
+      "filteredTitle": "Brak aplikacji spełniających wybrane kryteria",
+      "filteredDescription": "Zmień wybrany filtr pilności, zaangażowania lub frazę wyszukiwania."
+    },
+    "error": {
+      "title": "Nie udało się pobrać osi czasu",
+      "description": "Sprawdź połączenie i spróbuj ponownie."
     }
   }
 }

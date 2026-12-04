@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   signal,
@@ -16,9 +17,10 @@ import { ApplicationDrawer } from './drawer/application-drawer';
 import { ApplicationList } from './list/application-list';
 import { ListToolbar } from './list/list-toolbar';
 import { StatisticsView } from '../statistics/statistics-view';
+import { TimelineView } from '../timeline/timeline-view';
 
 type DeleteTarget = { id: string; company: string; position: string };
-type ActiveView = 'statistics' | 'list';
+type ActiveView = 'statistics' | 'list' | 'timeline';
 
 // The shell of the home screen: top bar, view tabs, toolbar, the current view and the
 // dialogs. The list is only one view over ApplicationsStore, so a board can sit beside it.
@@ -30,6 +32,7 @@ type ActiveView = 'statistics' | 'list';
     ListToolbar,
     ApplicationList,
     StatisticsView,
+    TimelineView,
     ApplicationDrawer,
     ConfirmDialog,
   ],
@@ -46,6 +49,10 @@ export class ApplicationsPage {
   protected readonly deleteTarget = signal<DeleteTarget | null>(null);
   protected readonly deleting = signal(false);
   protected readonly deleteFailed = signal(false);
+  private readonly deleteCount = signal(0);
+  protected readonly viewRefreshTrigger = computed(
+    () => this.drawer.changes() + this.deleteCount(),
+  );
 
   constructor() {
     // A change made in the drawer (save, history, files) refreshes the list behind it.
@@ -79,6 +86,7 @@ export class ApplicationsPage {
     this.store.remove(target.id).subscribe({
       next: () => {
         if (this.drawer.details()?.id === target.id) this.drawer.close();
+        this.deleteCount.update((n) => n + 1);
         this.deleting.set(false);
         this.deleteTarget.set(null);
       },
