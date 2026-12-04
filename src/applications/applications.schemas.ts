@@ -24,13 +24,26 @@ const uniqueList = <T extends z.ZodType>(item: T) =>
 const shape = {
   company: requiredText,
   position: requiredText,
-  appliedOn: z.iso.date(),
-  status: z.enum(APPLICATION_STATUSES),
-  engagement: z.enum(ENGAGEMENTS),
-  positionCategory: z.enum(POSITION_CATEGORIES).nullable(),
+  appliedOn: z.iso.date().describe('Date applied, YYYY-MM-DD'),
+  status: z
+    .enum(APPLICATION_STATUSES)
+    .describe(
+      'One of: no_response (Brak odpowiedzi, default), in_progress (W procesie), offer (Oferta), rejected (Odrzucono), closed (Zamknięty)',
+    ),
+  engagement: z
+    .enum(ENGAGEMENTS)
+    .describe('Your interest level, one of: low, medium (default), high'),
+  positionCategory: z
+    .enum(POSITION_CATEGORIES)
+    .nullable()
+    .describe('One of: employee, manager; or null'),
   salary: z.number().int().min(0).max(100_000_000).nullable(),
-  employmentTypes: uniqueList(z.enum(EMPLOYMENT_TYPES)),
-  workModes: uniqueList(z.enum(WORK_MODES)),
+  employmentTypes: uniqueList(z.enum(EMPLOYMENT_TYPES)).describe(
+    'List of: uop, b2b',
+  ),
+  workModes: uniqueList(z.enum(WORK_MODES)).describe(
+    'List of: onsite, hybrid, remote',
+  ),
   jobUrl: httpUrl.nullable(),
   jobDescription: z.string().max(50_000),
   notes: z.string().max(50_000),

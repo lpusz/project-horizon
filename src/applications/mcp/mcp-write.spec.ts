@@ -54,6 +54,35 @@ describe('MCP write tools', () => {
     }
   });
 
+  it('create and update schemas describe the dictionary values', async () => {
+    const { tools } = await client.listTools();
+    const wanted = [
+      'no_response',
+      'in_progress',
+      'offer',
+      'rejected',
+      'closed',
+      'Brak odpowiedzi',
+      'low',
+      'medium',
+      'high',
+      'employee',
+      'manager',
+      'uop',
+      'b2b',
+      'onsite',
+      'hybrid',
+      'remote',
+      'YYYY-MM-DD',
+    ];
+    for (const name of ['create_application', 'update_application']) {
+      const schema = JSON.stringify(
+        tools.find((tool) => tool.name === name)?.inputSchema,
+      );
+      for (const value of wanted) expect(schema, name).toContain(value);
+    }
+  });
+
   it('every class that owns a tool is an @ApiKeyRoute()', () => {
     const { tools } = t.app.get(McpRegistry);
     const providers = t.app.get(DiscoveryService).getProviders();
@@ -227,6 +256,36 @@ describe('MCP write tools', () => {
       [
         'add_file',
         { applicationId: bobsId, fileName: 'cv.pdf', contentBase64: pdf },
+      ],
+    ];
+    for (const [name, args] of attempts) {
+      const result = await callTool(client, name, args);
+      expect(result.isError, name).toBe(true);
+      expect(result.text, name).toMatch(/not found/i);
+    }
+    expect(await details(bob, bobsId)).toEqual(before);
+  });
+
+  it("alice's key cannot update bob's history entry or link", async () => {
+    const entry = await t.call(bob, 'POST', `/applications/${bobsId}/history`, {
+      occurredOn: '2026-03-02',
+      content: 'Call',
+    });
+    const link = await t.call(bob, 'POST', `/applications/${bobsId}/links`, {
+      label: 'Post',
+      url: 'https://example.com/job',
+    });
+    const entryId = ((await entry.json()) as Json).id;
+    const linkId = ((await link.json()) as Json).id;
+    const before = await details(bob, bobsId);
+    const attempts: [string, Record<string, unknown>][] = [
+      [
+        'update_history_entry',
+        { applicationId: bobsId, entryId, changes: { content: 'Hacked' } },
+      ],
+      [
+        'update_link',
+        { applicationId: bobsId, linkId, changes: { label: 'Hacked' } },
       ],
     ];
     for (const [name, args] of attempts) {

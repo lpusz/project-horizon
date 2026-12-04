@@ -321,7 +321,8 @@
                   "appliedOn": {
                     "type": "string",
                     "format": "date",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "Date applied, YYYY-MM-DD"
                   },
                   "status": {
                     "default": "no_response",
@@ -332,7 +333,8 @@
                       "offer",
                       "rejected",
                       "closed"
-                    ]
+                    ],
+                    "description": "One of: no_response (Brak odpowiedzi, default), in_progress (W procesie), offer (Oferta), rejected (Odrzucono), closed (Zamknięty)"
                   },
                   "engagement": {
                     "default": "medium",
@@ -341,11 +343,13 @@
                       "low",
                       "medium",
                       "high"
-                    ]
+                    ],
+                    "description": "Your interest level, one of: low, medium (default), high"
                   },
                   "positionCategory": {
                     "default": null,
                     "nullable": true,
+                    "description": "One of: employee, manager; or null",
                     "type": "string",
                     "enum": [
                       "employee",
@@ -360,6 +364,7 @@
                     "maximum": 100000000
                   },
                   "employmentTypes": {
+                    "description": "List of: uop, b2b",
                     "maxItems": 10,
                     "type": "array",
                     "items": {
@@ -371,6 +376,7 @@
                     }
                   },
                   "workModes": {
+                    "description": "List of: onsite, hybrid, remote",
                     "maxItems": 10,
                     "type": "array",
                     "items": {
@@ -478,7 +484,8 @@
                   "appliedOn": {
                     "type": "string",
                     "format": "date",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                    "description": "Date applied, YYYY-MM-DD"
                   },
                   "status": {
                     "type": "string",
@@ -488,7 +495,8 @@
                       "offer",
                       "rejected",
                       "closed"
-                    ]
+                    ],
+                    "description": "One of: no_response (Brak odpowiedzi, default), in_progress (W procesie), offer (Oferta), rejected (Odrzucono), closed (Zamknięty)"
                   },
                   "engagement": {
                     "type": "string",
@@ -496,10 +504,12 @@
                       "low",
                       "medium",
                       "high"
-                    ]
+                    ],
+                    "description": "Your interest level, one of: low, medium (default), high"
                   },
                   "positionCategory": {
                     "nullable": true,
+                    "description": "One of: employee, manager; or null",
                     "type": "string",
                     "enum": [
                       "employee",
@@ -513,6 +523,7 @@
                     "maximum": 100000000
                   },
                   "employmentTypes": {
+                    "description": "List of: uop, b2b",
                     "maxItems": 10,
                     "type": "array",
                     "items": {
@@ -524,6 +535,7 @@
                     }
                   },
                   "workModes": {
+                    "description": "List of: onsite, hybrid, remote",
                     "maxItems": 10,
                     "type": "array",
                     "items": {
