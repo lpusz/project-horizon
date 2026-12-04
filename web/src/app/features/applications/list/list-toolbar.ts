@@ -27,6 +27,12 @@ export class ListToolbar {
     this.queryChange.emit((event.target as HTMLInputElement).value);
   }
 
+  protected onQueryEscape(event: Event): void {
+    if (!this.query()) return;
+    event.preventDefault();
+    this.cleared.emit();
+  }
+
   protected onSortChange(event: Event): void {
     this.sortFieldChange.emit((event.target as HTMLSelectElement).value as SortField);
   }

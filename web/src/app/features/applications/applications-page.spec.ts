@@ -118,6 +118,45 @@ describe('ApplicationsPage', () => {
     expect(text()).toContain('Nie masz jeszcze żadnych aplikacji');
   });
 
+  it('clears the search from the toolbar clear button and Escape key', async () => {
+    api.list.mockReturnValue(of([row('1', 'Acme Corp', 'Backend Developer')]));
+    await render();
+    const input = host.querySelector('input[type="search"]') as HTMLInputElement;
+    const clearButton = () =>
+      host.querySelector('button[aria-label="Wyczyść wyszukiwanie"]') as HTMLButtonElement | null;
+
+    expect(clearButton()).toBeNull();
+
+    input.value = 'Acme';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(clearButton()).toBeTruthy();
+
+    clearButton()?.click();
+    await fixture.whenStable();
+    expect(input.value).toBe('');
+    expect(clearButton()).toBeNull();
+    expect(api.list).toHaveBeenLastCalledWith({ q: '', sort: 'appliedOn', order: 'desc' });
+
+    input.value = 'Beta';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(clearButton()).toBeTruthy();
+
+    api.list.mockClear();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    await fixture.whenStable();
+    expect(input.value).toBe('');
+    expect(clearButton()).toBeNull();
+    expect(api.list).toHaveBeenCalledTimes(1);
+    expect(api.list).toHaveBeenCalledWith({ q: '', sort: 'appliedOn', order: 'desc' });
+
+    api.list.mockClear();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    await fixture.whenStable();
+    expect(api.list).not.toHaveBeenCalled();
+  });
+
   it('shows an error and retries', async () => {
     api.list.mockReturnValueOnce(
       new (await import('rxjs')).Observable((subscriber) => subscriber.error(new Error('down'))),
