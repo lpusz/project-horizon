@@ -22,6 +22,7 @@ describe('export-formatters', () => {
       jobUrl: 'https://example.com/jobs/1',
       jobDescription: 'Line 1\nLine 2',
       notes: '+Important note',
+      reachedProcessAt: '2026-03-02T11:00:00.000Z',
       createdAt: '2026-03-01T10:00:00.000Z',
       updatedAt: '2026-03-02T12:00:00.000Z',
       history: [],
@@ -36,6 +37,7 @@ describe('export-formatters', () => {
     expect(csv).toContain('uop; b2b');
     expect(csv).toContain('remote; hybrid');
     expect(csv).toContain("'+Important note");
+    expect(csv).toContain('2026-03-02T11:00:00.000Z');
     expect(csv.endsWith('\r\n')).toBe(true);
   });
 

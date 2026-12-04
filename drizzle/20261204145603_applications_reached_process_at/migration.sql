@@ -1,0 +1,1 @@
+ALTER TABLE "applications" ADD COLUMN "reached_process_at" timestamp with time zone;

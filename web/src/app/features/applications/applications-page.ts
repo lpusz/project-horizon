@@ -15,8 +15,10 @@ import { ApplicationSummary } from './data/applications.types';
 import { ApplicationDrawer } from './drawer/application-drawer';
 import { ApplicationList } from './list/application-list';
 import { ListToolbar } from './list/list-toolbar';
+import { StatisticsView } from '../statistics/statistics-view';
 
 type DeleteTarget = { id: string; company: string; position: string };
+type ActiveView = 'statistics' | 'list';
 
 // The shell of the home screen: top bar, view tabs, toolbar, the current view and the
 // dialogs. The list is only one view over ApplicationsStore, so a board can sit beside it.
@@ -27,6 +29,7 @@ type DeleteTarget = { id: string; company: string; position: string };
     AppHeader,
     ListToolbar,
     ApplicationList,
+    StatisticsView,
     ApplicationDrawer,
     ConfirmDialog,
   ],
@@ -39,6 +42,7 @@ export class ApplicationsPage {
   protected readonly drawer = inject(ApplicationDrawerStore);
 
   protected readonly skeletonRows = [1, 2, 3, 4, 5];
+  protected readonly activeView = signal<ActiveView>('list');
   protected readonly deleteTarget = signal<DeleteTarget | null>(null);
   protected readonly deleting = signal(false);
   protected readonly deleteFailed = signal(false);
@@ -48,6 +52,10 @@ export class ApplicationsPage {
     effect(() => {
       if (this.drawer.changes() > 0) untracked(() => this.store.reload());
     });
+  }
+
+  protected selectView(view: ActiveView): void {
+    this.activeView.set(view);
   }
 
   protected refresh(): void {

@@ -208,6 +208,10 @@ describe('ExportController', () => {
       jobDescription: 'Full **Markdown** description',
       notes: 'Great team',
     });
+    expect(exported.reachedProcessAt).toEqual(expect.any(String));
+    expect(zip.get('applications.csv')!.toString('utf8')).toContain(
+      exported.reachedProcessAt!,
+    );
     expect(exported.history).toHaveLength(1);
     expect(exported.history[0]?.content).toBe('Intro call with CTO');
     expect(exported.links).toHaveLength(1);

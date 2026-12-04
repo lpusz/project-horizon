@@ -67,6 +67,8 @@ export const applications = pgTable(
     jobUrl: varchar('job_url', { length: 2048 }),
     jobDescription: text('job_description').notNull().default(''),
     notes: text().notNull().default(''),
+    // Monotonic milestone: set the first time status becomes in_progress or offer, never cleared.
+    reachedProcessAt: timestamp('reached_process_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

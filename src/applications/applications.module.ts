@@ -18,9 +18,14 @@ import { ApplicationsTools } from './mcp/applications.tools.js';
 import { FilesTools } from './mcp/files.tools.js';
 import { HistoryTools } from './mcp/history.tools.js';
 import { LinksTools } from './mcp/links.tools.js';
+import { StatsController } from './stats/stats.controller.js';
+import { StatsRepository } from './stats/stats.repository.js';
+import { StatsService } from './stats/stats.service.js';
 
 @Module({
   controllers: [
+    // Registered before ApplicationsController so /applications/stats matches before /applications/:id.
+    StatsController,
     ApplicationsController,
     ExportController,
     FilesController,
@@ -38,6 +43,8 @@ import { LinksTools } from './mcp/links.tools.js';
     LinksService,
     FilesRepository,
     FilesService,
+    StatsRepository,
+    StatsService,
     ApplicationsTools,
     HistoryTools,
     LinksTools,
