@@ -60,6 +60,16 @@ describe('FilesController', () => {
     expect((await upload(undefined, pdf)).status).toBe(401);
   });
 
+  it('stores the type detected from the content, not the declared one', async () => {
+    const res = await upload(alice, pdf, 'cv.pdf', 'application/octet-stream');
+    expect(res.status).toBe(201);
+    const file = (await res.json()) as Json;
+    expect(file.contentType).toBe('application/pdf');
+
+    const download = await t.call(alice, 'GET', `${path}/files/${file.id}`);
+    expect(download.headers.get('content-type')).toContain('application/pdf');
+  });
+
   it('uploads a PDF and downloads identical bytes as an attachment', async () => {
     const res = await upload(alice, pdf, 'CV Łukasz.pdf');
     expect(res.status).toBe(201);
