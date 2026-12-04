@@ -47,6 +47,7 @@
   "applications": {
     "views": {
       "label": "Widoki",
+      "statistics": "Statystyki",
       "list": "Lista"
     },
     "toolbar": {
@@ -258,5 +259,49 @@
     "download": "Pobierz kopię (.zip)",
     "generating": "Generowanie kopii...",
     "error": "Nie udało się wygenerować kopii zapasowej. Spróbuj ponownie."
+  },
+  "statistics": {
+    "title": "Statystyki rekrutacji",
+    "loading": "Ładowanie statystyk",
+    "refresh": "Odśwież",
+    "empty": {
+      "title": "Brak danych do wyświetlenia statystyk",
+      "description": "Dodaj pierwszą aplikację rekrutacyjną, aby śledzić stan lejka i skuteczność procesów.",
+      "addAction": "Dodaj pierwszą aplikację",
+      "listAction": "Przejdź do listy"
+    },
+    "error": {
+      "title": "Nie udało się pobrać statystyk",
+      "description": "Sprawdź połączenie i spróbuj ponownie."
+    },
+    "currentState": {
+      "title": "Aktualny stan (As-Is)",
+      "subtitle": "Bieżący przekrój Twoich aplikacji rekrutacyjnych",
+      "total": "Wszystkie aplikacje",
+      "totalHint": "Łącznie w systemie",
+      "last7Days": "Ostatnie 7 dni",
+      "last30Days": "Ostatnie 30 dni",
+      "activityHint": "Złożone aplikacje",
+      "noResponseOver14Days": "Brak odpowiedzi > 14 dni",
+      "noResponseOver14DaysHint": "Warto rozważyć follow-up",
+      "byStatusTitle": "Rozkład według statusu",
+      "byCategoryTitle": "Kategoria stanowiska",
+      "categoryUnspecified": "Nieokreślone"
+    },
+    "effectiveness": {
+      "title": "Skuteczność procesów",
+      "subtitle": "Udział aplikacji, które dotarły do etapu procesu lub oferty — śledzony automatycznie nawet po późniejszym odrzuceniu",
+      "reachedProcess": "Dotarło do procesu",
+      "rejected": "Odrzucono jawnie",
+      "noResponse": "Brak odpowiedzi",
+      "countOfTotal": "{{count}} z {{total}} aplikacji",
+      "byEngagementTitle": "Konwersja według poziomu zaangażowania",
+      "columns": {
+        "engagement": "Zaangażowanie",
+        "total": "Aplikacje",
+        "reachedProcess": "Dotarło do procesu",
+        "conversionRate": "Konwersja"
+      }
+    }
   }
 }

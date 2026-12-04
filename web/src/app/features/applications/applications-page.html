@@ -6,8 +6,30 @@
       <button
         type="button"
         role="tab"
-        class="tab tab-active gap-2 font-medium"
-        aria-selected="true"
+        class="tab gap-2 font-medium"
+        [class.tab-active]="activeView() === 'statistics'"
+        [attr.aria-selected]="activeView() === 'statistics'"
+        (click)="selectView('statistics')"
+      >
+        <svg
+          class="size-4"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M4 16v-5M10 16V4M16 16v-8" stroke-linecap="round" />
+        </svg>
+        {{ t('applications.views.statistics') }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="tab gap-2 font-medium"
+        [class.tab-active]="activeView() === 'list'"
+        [attr.aria-selected]="activeView() === 'list'"
+        (click)="selectView('list')"
       >
         <svg
           class="size-4"
@@ -26,7 +48,17 @@
       </button>
     </div>
 
-    <app-list-toolbar
+    @if (activeView() === 'statistics') {
+      <!-- Loaded on first open, keeping the statistics view out of the initial bundle. -->
+      @defer (on immediate) {
+        <app-statistics-view
+          [refreshTrigger]="drawer.changes()"
+          (addApplication)="drawer.openCreate()"
+          (switchToList)="selectView('list')"
+        />
+      }
+    } @else {
+      <app-list-toolbar
       [query]="store.query()"
       [sortField]="store.sort().field"
       [sortOrder]="store.sort().order"
@@ -111,6 +143,7 @@
           />
         }
       }
+    }
     }
   </main>
 

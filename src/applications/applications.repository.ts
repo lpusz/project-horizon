@@ -7,10 +7,17 @@ import { applicationFiles, applications } from './applications.schema.js';
 import type {
   ApplicationFields,
   ApplicationRecord,
+  ApplicationStatus,
   ApplicationSummary,
   ListQuery,
   SortField,
 } from './applications.types.js';
+
+// Statuses that count as having reached the recruitment process.
+const PROCESS_STATUSES: ReadonlySet<ApplicationStatus> = new Set([
+  'in_progress',
+  'offer',
+]);
 
 // A hard cap instead of paging: see ADR 0010.
 const LIST_LIMIT = 500;
@@ -52,6 +59,7 @@ const toRecord = (row: Row): ApplicationRecord => ({
   jobUrl: row.jobUrl,
   jobDescription: row.jobDescription,
   notes: row.notes,
+  reachedProcessAt: row.reachedProcessAt?.toISOString() ?? null,
   createdAt: row.createdAt.toISOString(),
 });
 
@@ -124,9 +132,12 @@ export class ApplicationsRepository {
     userId: string,
     fields: ApplicationFields,
   ): Promise<ApplicationRecord> {
+    const reachedProcessAt = PROCESS_STATUSES.has(fields.status)
+      ? sql`now()`
+      : null;
     const [row] = await this.db
       .insert(applications)
-      .values({ ...fields, userId })
+      .values({ ...fields, userId, reachedProcessAt })
       .returning();
     if (!row) throw new Error('Application insert returned no row');
     return toRecord(row);
@@ -137,9 +148,18 @@ export class ApplicationsRepository {
     id: string,
     fields: Partial<ApplicationFields>,
   ): Promise<ApplicationRecord | undefined> {
+    // Preserve the first process-entry timestamp atomically; never clear it on later transitions.
+    const reachedProcessAt =
+      fields.status && PROCESS_STATUSES.has(fields.status)
+        ? sql`COALESCE(${applications.reachedProcessAt}, now())`
+        : undefined;
     const [row] = await this.db
       .update(applications)
-      .set({ ...fields, updatedAt: sql`now()` })
+      .set({
+        ...fields,
+        ...(reachedProcessAt ? { reachedProcessAt } : {}),
+        updatedAt: sql`now()`,
+      })
       .where(ownedBy(userId, id))
       .returning();
     return row && toRecord(row);

@@ -20,8 +20,8 @@ export const SORT_FIELDS = [
   'updatedAt',
 ] as const;
 
-type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
-type Engagement = (typeof ENGAGEMENTS)[number];
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+export type Engagement = (typeof ENGAGEMENTS)[number];
 type PositionCategory = (typeof POSITION_CATEGORIES)[number];
 type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 type WorkMode = (typeof WORK_MODES)[number];
@@ -55,6 +55,7 @@ export type ApplicationFields = {
 
 export type ApplicationRecord = ApplicationFields & {
   id: string;
+  reachedProcessAt: string | null;
   createdAt: string;
   updatedAt: string;
 };

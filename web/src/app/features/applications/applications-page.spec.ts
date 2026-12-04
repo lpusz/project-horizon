@@ -5,6 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Subject, of, throwError } from 'rxjs';
 import pl from '../../../../public/i18n/pl.json';
 import { AuthService } from '../../core/auth/auth.service';
+import { StatisticsApi } from '../statistics/data/statistics.api';
 import { ApplicationDrawerStore } from './data/application-drawer.store';
 import { ApplicationsApi } from './data/applications.api';
 import { ApplicationSummary } from './data/applications.types';
@@ -45,6 +46,7 @@ describe('ApplicationsPage', () => {
   const user = signal<{ username: string } | null>({ username: 'alice' });
   const auth = { logout: vi.fn(), user };
   const api = { list: vi.fn(), remove: vi.fn(), get: vi.fn() };
+  const statsApi = { get: vi.fn() };
   let fixture: ComponentFixture<ApplicationsPage>;
   let host: HTMLElement;
 
@@ -66,6 +68,26 @@ describe('ApplicationsPage', () => {
     api.list.mockReset().mockReturnValue(of([]));
     api.remove.mockReset().mockReturnValue(of(undefined));
     api.get.mockReset();
+    statsApi.get.mockReset().mockReturnValue(
+      of({
+        currentState: {
+          total: 0,
+          byStatus: [],
+          activity: { last7Days: 0, last30Days: 0, noResponseOver14Days: 0 },
+          byPositionCategory: {
+            manager: { count: 0, percentage: 0 },
+            employee: { count: 0, percentage: 0 },
+            unspecified: { count: 0, percentage: 0 },
+          },
+        },
+        effectiveness: {
+          reachedProcess: { count: 0, percentage: 0 },
+          rejected: { count: 0, percentage: 0 },
+          noResponse: { count: 0, percentage: 0 },
+          byEngagement: [],
+        },
+      }),
+    );
     await TestBed.configureTestingModule({
       imports: [
         ApplicationsPage,
@@ -78,17 +100,35 @@ describe('ApplicationsPage', () => {
         provideRouter([]),
         { provide: AuthService, useValue: auth },
         { provide: ApplicationsApi, useValue: api },
+        { provide: StatisticsApi, useValue: statsApi },
       ],
     }).compileComponents();
   });
 
-  it('shows the Lista tab and an empty state that offers the first application', async () => {
+  it('shows Statystyki to the left of Lista with Lista active by default, and switches views cleanly', async () => {
     await render();
-    const tab = host.querySelector('[role="tab"]');
-    expect(tab?.textContent).toContain('Lista');
-    expect(tab?.getAttribute('aria-selected')).toBe('true');
+    const tabs = Array.from(host.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
+    expect(tabs).toHaveLength(2);
+    expect(tabs[0]?.textContent).toContain('Statystyki');
+    expect(tabs[0]?.getAttribute('aria-selected')).toBe('false');
+    expect(tabs[1]?.textContent).toContain('Lista');
+    expect(tabs[1]?.getAttribute('aria-selected')).toBe('true');
     expect(text()).toContain('Nie masz jeszcze żadnych aplikacji');
     expect(button('Dodaj pierwszą aplikację')).toBeTruthy();
+
+    // Switch to Statystyki
+    tabs[0]?.click();
+    await fixture.whenStable();
+    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1]?.getAttribute('aria-selected')).toBe('false');
+    expect(statsApi.get).toHaveBeenCalledOnce();
+    expect(text()).toContain('Brak danych do wyświetlenia statystyk');
+
+    // Switch back to Lista
+    tabs[1]?.click();
+    await fixture.whenStable();
+    expect(tabs[1]?.getAttribute('aria-selected')).toBe('true');
+    expect(text()).toContain('Nie masz jeszcze żadnych aplikacji');
   });
 
   it('shows the applications with their status, engagement and relative date', async () => {

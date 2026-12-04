@@ -20,6 +20,7 @@ const CSV_HEADERS = [
   'filesCount',
   'notes',
   'jobDescription',
+  'reachedProcessAt',
   'createdAt',
   'updatedAt',
 ] as const;
@@ -54,6 +55,7 @@ function applicationRow(app: ExportedApplication): string {
     escapeCsvCell(app.files.length, false),
     escapeCsvCell(app.notes),
     escapeCsvCell(app.jobDescription),
+    escapeCsvCell(app.reachedProcessAt, false),
     escapeCsvCell(app.createdAt, false),
     escapeCsvCell(app.updatedAt, false),
   ];

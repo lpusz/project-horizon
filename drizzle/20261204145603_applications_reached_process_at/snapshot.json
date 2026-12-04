@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9711acd6-b124-43dc-b23d-a1ce47f9fe2b",
+  "prevIds": [
+    "1fb59df9-9b33-468e-a87d-c43f0fe6160d"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "applications",
+        "reached_process_at"
+      ],
+      "writes": [
+        "s|col|public.applications.reached_process_at",
+        "n|col|public.applications.reached_process_at",
+        "e|col|public.applications.reached_process_at"
+      ],
+      "reads": [
+        "n|tbl|public.applications",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "applications",
+        "name": "reached_process_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

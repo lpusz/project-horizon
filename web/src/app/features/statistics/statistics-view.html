@@ -1,0 +1,378 @@
+<section class="pt-5" *transloco="let t" [attr.aria-label]="t('statistics.title')">
+  @switch (state()) {
+    @case ('loading') {
+      <div class="space-y-8" aria-busy="true">
+        <span class="sr-only" role="status">{{ t('statistics.loading') }}</span>
+        <div class="space-y-4">
+          <div class="skeleton h-6 w-48"></div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="skeleton h-24 w-full"></div>
+            <div class="skeleton h-24 w-full"></div>
+            <div class="skeleton h-24 w-full"></div>
+            <div class="skeleton h-24 w-full"></div>
+          </div>
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+            <div class="skeleton h-56 w-full lg:col-span-3"></div>
+            <div class="skeleton h-56 w-full lg:col-span-2"></div>
+          </div>
+        </div>
+        <div class="space-y-4">
+          <div class="skeleton h-6 w-56"></div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="skeleton h-28 w-full"></div>
+            <div class="skeleton h-28 w-full"></div>
+            <div class="skeleton h-28 w-full"></div>
+          </div>
+          <div class="skeleton h-44 w-full"></div>
+        </div>
+      </div>
+    }
+    @case ('error') {
+      <div class="flex flex-col items-center gap-3 py-16 text-center" role="alert">
+        <h2 class="text-lg font-semibold tracking-tight">{{ t('statistics.error.title') }}</h2>
+        <p class="text-base-content/65 text-sm">{{ t('statistics.error.description') }}</p>
+        <button
+          type="button"
+          class="btn btn-outline btn-sm border-base-300 font-medium"
+          (click)="reload()"
+        >
+          {{ t('common.retry') }}
+        </button>
+      </div>
+    }
+    @default {
+      @if (isEmpty()) {
+        <div class="flex flex-col items-center gap-3 py-16 text-center">
+          <h2 class="text-lg font-semibold tracking-tight">{{ t('statistics.empty.title') }}</h2>
+          <p class="text-base-content/65 max-w-md text-sm">
+            {{ t('statistics.empty.description') }}
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button
+              type="button"
+              class="btn btn-primary btn-sm font-medium"
+              (click)="addApplication.emit()"
+            >
+              {{ t('statistics.empty.addAction') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline btn-sm border-base-300 font-medium"
+              (click)="switchToList.emit()"
+            >
+              {{ t('statistics.empty.listAction') }}
+            </button>
+          </div>
+        </div>
+      } @else if (stats(); as data) {
+        <div class="space-y-8">
+          <!-- Segment 1: Current State ("As-Is" Pipeline Snapshot) -->
+          <section class="space-y-4" aria-labelledby="stats-current-heading">
+            <header class="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <h2 id="stats-current-heading" class="text-base font-semibold tracking-tight">
+                  {{ t('statistics.currentState.title') }}
+                </h2>
+                <p class="text-base-content/60 text-xs">
+                  {{ t('statistics.currentState.subtitle') }}
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs text-base-content/70 font-medium"
+                (click)="reload()"
+              >
+                {{ t('statistics.refresh') }}
+              </button>
+            </header>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div class="border-base-300 rounded-box bg-base-100 border p-4">
+                <p class="text-base-content/60 text-xs font-medium">
+                  {{ t('statistics.currentState.total') }}
+                </p>
+                <p class="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+                  {{ data.currentState.total }}
+                </p>
+                <p class="text-base-content/50 mt-1 text-xs">
+                  {{ t('statistics.currentState.totalHint') }}
+                </p>
+              </div>
+
+              <div class="border-base-300 rounded-box bg-base-100 border p-4">
+                <p class="text-base-content/60 text-xs font-medium">
+                  {{ t('statistics.currentState.last7Days') }}
+                </p>
+                <p class="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+                  {{ data.currentState.activity.last7Days }}
+                </p>
+                <p class="text-base-content/50 mt-1 text-xs">
+                  {{ t('statistics.currentState.activityHint') }}
+                </p>
+              </div>
+
+              <div class="border-base-300 rounded-box bg-base-100 border p-4">
+                <p class="text-base-content/60 text-xs font-medium">
+                  {{ t('statistics.currentState.last30Days') }}
+                </p>
+                <p class="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+                  {{ data.currentState.activity.last30Days }}
+                </p>
+                <p class="text-base-content/50 mt-1 text-xs">
+                  {{ t('statistics.currentState.activityHint') }}
+                </p>
+              </div>
+
+              <div
+                class="rounded-box border p-4"
+                [class]="
+                  data.currentState.activity.noResponseOver14Days > 0
+                    ? 'border-warning/40 bg-warning/5'
+                    : 'border-base-300 bg-base-100'
+                "
+              >
+                <p class="text-base-content/60 text-xs font-medium">
+                  {{ t('statistics.currentState.noResponseOver14Days') }}
+                </p>
+                <p
+                  class="mt-2 text-3xl font-semibold tracking-tight tabular-nums"
+                  [class.text-warning]="data.currentState.activity.noResponseOver14Days > 0"
+                >
+                  {{ data.currentState.activity.noResponseOver14Days }}
+                </p>
+                <p class="text-base-content/55 mt-1 text-xs">
+                  {{ t('statistics.currentState.noResponseOver14DaysHint') }}
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+              <div class="border-base-300 rounded-box bg-base-100 border p-5 lg:col-span-3">
+                <h3 class="text-sm font-semibold tracking-tight">
+                  {{ t('statistics.currentState.byStatusTitle') }}
+                </h3>
+                <ul class="mt-4 space-y-3">
+                  @for (item of data.currentState.byStatus; track item.status) {
+                    <li class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-3">
+                        <app-status-badge [status]="item.status" />
+                        <div class="flex items-baseline gap-2 text-sm tabular-nums">
+                          <span class="font-semibold">{{ item.count }}</span>
+                          <span class="text-base-content/55 w-12 text-right text-xs">
+                            {{ formatPercent(item.percentage) }}
+                          </span>
+                        </div>
+                      </div>
+                      <div class="bg-base-200 h-1.5 w-full overflow-hidden rounded-full">
+                        <div
+                          class="h-full rounded-full transition-[width] duration-300"
+                          [class]="statusBarTone(item.status)"
+                          [style.width.%]="item.percentage"
+                        ></div>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              </div>
+
+              <div class="border-base-300 rounded-box bg-base-100 border p-5 lg:col-span-2">
+                <h3 class="text-sm font-semibold tracking-tight">
+                  {{ t('statistics.currentState.byCategoryTitle') }}
+                </h3>
+                <ul class="mt-4 space-y-4">
+                  <li class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-sm">
+                      <span class="font-medium">{{ t('applications.category.manager') }}</span>
+                      <div class="flex items-baseline gap-2 tabular-nums">
+                        <span class="font-semibold">
+                          {{ data.currentState.byPositionCategory.manager.count }}
+                        </span>
+                        <span class="text-base-content/55 w-12 text-right text-xs">
+                          {{ formatPercent(data.currentState.byPositionCategory.manager.percentage) }}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="bg-base-200 h-1.5 w-full overflow-hidden rounded-full">
+                      <div
+                        class="bg-accent h-full rounded-full"
+                        [style.width.%]="data.currentState.byPositionCategory.manager.percentage"
+                      ></div>
+                    </div>
+                  </li>
+
+                  <li class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-sm">
+                      <span class="font-medium">{{ t('applications.category.employee') }}</span>
+                      <div class="flex items-baseline gap-2 tabular-nums">
+                        <span class="font-semibold">
+                          {{ data.currentState.byPositionCategory.employee.count }}
+                        </span>
+                        <span class="text-base-content/55 w-12 text-right text-xs">
+                          {{ formatPercent(data.currentState.byPositionCategory.employee.percentage) }}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="bg-base-200 h-1.5 w-full overflow-hidden rounded-full">
+                      <div
+                        class="bg-primary h-full rounded-full"
+                        [style.width.%]="data.currentState.byPositionCategory.employee.percentage"
+                      ></div>
+                    </div>
+                  </li>
+
+                  @if (data.currentState.byPositionCategory.unspecified.count > 0) {
+                    <li class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-2 text-sm">
+                        <span class="text-base-content/70 font-medium">
+                          {{ t('statistics.currentState.categoryUnspecified') }}
+                        </span>
+                        <div class="flex items-baseline gap-2 tabular-nums">
+                          <span class="font-semibold">
+                            {{ data.currentState.byPositionCategory.unspecified.count }}
+                          </span>
+                          <span class="text-base-content/55 w-12 text-right text-xs">
+                            {{
+                              formatPercent(
+                                data.currentState.byPositionCategory.unspecified.percentage
+                              )
+                            }}
+                          </span>
+                        </div>
+                      </div>
+                      <div class="bg-base-200 h-1.5 w-full overflow-hidden rounded-full">
+                        <div
+                          class="bg-neutral/50 h-full rounded-full"
+                          [style.width.%]="
+                            data.currentState.byPositionCategory.unspecified.percentage
+                          "
+                        ></div>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Segment 2: Process Effectiveness (Conversion / Success Rate) -->
+          <section class="space-y-4" aria-labelledby="stats-effectiveness-heading">
+            <header>
+              <h2 id="stats-effectiveness-heading" class="text-base font-semibold tracking-tight">
+                {{ t('statistics.effectiveness.title') }}
+              </h2>
+              <p class="text-base-content/60 text-xs">
+                {{ t('statistics.effectiveness.subtitle') }}
+              </p>
+            </header>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="border-success/35 bg-success/5 rounded-box border p-4">
+                <p class="text-base-content/70 text-xs font-medium">
+                  {{ t('statistics.effectiveness.reachedProcess') }}
+                </p>
+                <p class="text-success mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+                  {{ formatPercent(data.effectiveness.reachedProcess.percentage) }}
+                </p>
+                <p class="text-base-content/60 mt-1 text-xs tabular-nums">
+                  {{
+                    t('statistics.effectiveness.countOfTotal', {
+                      count: data.effectiveness.reachedProcess.count,
+                      total: data.currentState.total,
+                    })
+                  }}
+                </p>
+              </div>
+
+              <div class="border-base-300 rounded-box bg-base-100 border p-4">
+                <p class="text-base-content/70 text-xs font-medium">
+                  {{ t('statistics.effectiveness.rejected') }}
+                </p>
+                <p class="text-error mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+                  {{ formatPercent(data.effectiveness.rejected.percentage) }}
+                </p>
+                <p class="text-base-content/60 mt-1 text-xs tabular-nums">
+                  {{
+                    t('statistics.effectiveness.countOfTotal', {
+                      count: data.effectiveness.rejected.count,
+                      total: data.currentState.total,
+                    })
+                  }}
+                </p>
+              </div>
+
+              <div class="border-base-300 rounded-box bg-base-100 border p-4">
+                <p class="text-base-content/70 text-xs font-medium">
+                  {{ t('statistics.effectiveness.noResponse') }}
+                </p>
+                <p class="text-warning mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+                  {{ formatPercent(data.effectiveness.noResponse.percentage) }}
+                </p>
+                <p class="text-base-content/60 mt-1 text-xs tabular-nums">
+                  {{
+                    t('statistics.effectiveness.countOfTotal', {
+                      count: data.effectiveness.noResponse.count,
+                      total: data.currentState.total,
+                    })
+                  }}
+                </p>
+              </div>
+            </div>
+
+            <div class="border-base-300 rounded-box bg-base-100 overflow-hidden border">
+              <div class="border-base-300 bg-base-200/50 border-b px-5 py-3">
+                <h3 class="text-sm font-semibold tracking-tight">
+                  {{ t('statistics.effectiveness.byEngagementTitle') }}
+                </h3>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="table table-sm">
+                  <thead>
+                    <tr class="text-base-content/60 text-xs">
+                      <th>{{ t('statistics.effectiveness.columns.engagement') }}</th>
+                      <th class="text-right">{{ t('statistics.effectiveness.columns.total') }}</th>
+                      <th class="text-right">
+                        {{ t('statistics.effectiveness.columns.reachedProcess') }}
+                      </th>
+                      <th class="w-48 text-right">
+                        {{ t('statistics.effectiveness.columns.conversionRate') }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of data.effectiveness.byEngagement; track row.engagement) {
+                      <tr>
+                        <td>
+                          <app-engagement-badge [engagement]="row.engagement" />
+                        </td>
+                        <td class="text-right font-medium tabular-nums">{{ row.total }}</td>
+                        <td class="text-right font-medium tabular-nums">
+                          {{ row.reachedProcessCount }}
+                        </td>
+                        <td>
+                          <div class="flex items-center justify-end gap-3">
+                            <div class="bg-base-200 h-1.5 w-24 overflow-hidden rounded-full">
+                              <div
+                                class="bg-success h-full rounded-full"
+                                [style.width.%]="row.conversionRate"
+                              ></div>
+                            </div>
+                            <span
+                              class="w-12 text-right font-semibold tabular-nums"
+                              [class.text-success]="row.conversionRate > 0"
+                            >
+                              {{ formatPercent(row.conversionRate) }}
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      }
+    }
+  }
+</section>

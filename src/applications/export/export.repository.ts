@@ -34,6 +34,7 @@ const toRecord = (row: ApplicationRow): ApplicationRecord => ({
   jobUrl: row.jobUrl,
   jobDescription: row.jobDescription,
   notes: row.notes,
+  reachedProcessAt: row.reachedProcessAt?.toISOString() ?? null,
   createdAt: row.createdAt.toISOString(),
   updatedAt: row.updatedAt.toISOString(),
 });

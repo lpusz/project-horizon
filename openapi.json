@@ -245,6 +245,20 @@
         ]
       }
     },
+    "/api/applications/stats": {
+      "get": {
+        "operationId": "StatsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "applications"
+        ]
+      }
+    },
     "/api/applications": {
       "get": {
         "operationId": "ApplicationsController_list",
