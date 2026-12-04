@@ -184,6 +184,7 @@ describe('MCP endpoint', () => {
   });
 
   it('a valid key updates lastUsedAt', async () => {
+    await client.listTools();
     const res = await t.call(alice, 'GET', '/api-keys');
     const { items } = (await res.json()) as {
       items: { name: string; lastUsedAt: string | null }[];
@@ -220,6 +221,22 @@ describe('MCP endpoint', () => {
       notes: 'x'.repeat(1024 * 1024),
     });
     expect(rest.status).toBe(413);
+  });
+
+  it('accepts a large body on /api/mcp/ with a trailing slash too', async () => {
+    const res = await fetch(`${t.base}/mcp/`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        ...bearer(aliceKey),
+      },
+      body: JSON.stringify({
+        ...listRequest,
+        params: { pad: 'x'.repeat(600 * 1024) },
+      }),
+    });
+    expect(res.status).not.toBe(413);
   });
 
   it('a key stops working right after DELETE /api/api-keys/:id', async () => {

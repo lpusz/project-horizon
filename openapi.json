@@ -326,6 +326,7 @@
                   },
                   "status": {
                     "default": "no_response",
+                    "description": "One of: no_response (Brak odpowiedzi), in_progress (W procesie), offer (Oferta), rejected (Odrzucono), closed (Zamknięty) (default no_response)",
                     "type": "string",
                     "enum": [
                       "no_response",
@@ -333,18 +334,17 @@
                       "offer",
                       "rejected",
                       "closed"
-                    ],
-                    "description": "One of: no_response (Brak odpowiedzi, default), in_progress (W procesie), offer (Oferta), rejected (Odrzucono), closed (Zamknięty)"
+                    ]
                   },
                   "engagement": {
                     "default": "medium",
+                    "description": "Your interest level, one of: low, medium, high (default medium)",
                     "type": "string",
                     "enum": [
                       "low",
                       "medium",
                       "high"
-                    ],
-                    "description": "Your interest level, one of: low, medium (default), high"
+                    ]
                   },
                   "positionCategory": {
                     "default": null,
@@ -496,7 +496,7 @@
                       "rejected",
                       "closed"
                     ],
-                    "description": "One of: no_response (Brak odpowiedzi, default), in_progress (W procesie), offer (Oferta), rejected (Odrzucono), closed (Zamknięty)"
+                    "description": "One of: no_response (Brak odpowiedzi), in_progress (W procesie), offer (Oferta), rejected (Odrzucono), closed (Zamknięty)"
                   },
                   "engagement": {
                     "type": "string",
@@ -505,7 +505,7 @@
                       "medium",
                       "high"
                     ],
-                    "description": "Your interest level, one of: low, medium (default), high"
+                    "description": "Your interest level, one of: low, medium, high"
                   },
                   "positionCategory": {
                     "nullable": true,

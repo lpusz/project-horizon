@@ -28,11 +28,11 @@ const shape = {
   status: z
     .enum(APPLICATION_STATUSES)
     .describe(
-      'One of: no_response (Brak odpowiedzi, default), in_progress (W procesie), offer (Oferta), rejected (Odrzucono), closed (Zamknięty)',
+      'One of: no_response (Brak odpowiedzi), in_progress (W procesie), offer (Oferta), rejected (Odrzucono), closed (Zamknięty)',
     ),
   engagement: z
     .enum(ENGAGEMENTS)
-    .describe('Your interest level, one of: low, medium (default), high'),
+    .describe('Your interest level, one of: low, medium, high'),
   positionCategory: z
     .enum(POSITION_CATEGORIES)
     .nullable()
@@ -51,8 +51,12 @@ const shape = {
 
 export const createApplicationSchema = z.strictObject({
   ...shape,
-  status: shape.status.default('no_response'),
-  engagement: shape.engagement.default('medium'),
+  status: shape.status
+    .default('no_response')
+    .describe(`${shape.status.description} (default no_response)`),
+  engagement: shape.engagement
+    .default('medium')
+    .describe(`${shape.engagement.description} (default medium)`),
   positionCategory: shape.positionCategory.default(null),
   salary: shape.salary.default(null),
   employmentTypes: shape.employmentTypes.default([]),

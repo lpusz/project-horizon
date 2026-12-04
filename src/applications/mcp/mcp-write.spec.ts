@@ -111,6 +111,19 @@ describe('MCP write tools', () => {
     expect(res.status).toBe(413);
   });
 
+  it('a Bearer token that is not an API key does not get the large limit', async () => {
+    const res = await fetch(`${t.base}/mcp`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        authorization: 'Bearer not-a-key',
+      },
+      body: JSON.stringify({ pad: 'x'.repeat(600 * 1024) }),
+    });
+    expect(res.status).toBe(413);
+  });
+
   it('create_application stores all fields with defaults and shows for the session', async () => {
     const created = await ok('create_application', {
       company: ' Globex ',

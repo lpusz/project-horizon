@@ -23,14 +23,17 @@ export function configureApp(app: NestExpressApplication) {
   app.enableShutdownHooks();
 }
 
+const BEARER_API_KEY = /^Bearer hrz_/;
+
 function isMcpJsonRequest(req: IncomingMessage): boolean {
-  const path = req.url?.split('?')[0];
+  // Express routes /api/mcp/ to the same controller, so the trailing slash must match too.
+  const path = req.url?.split('?')[0]?.replace(/\/$/, '');
   const type = req.headers['content-type'] ?? '';
   const authorization = req.headers.authorization ?? '';
   return (
     path === '/api/mcp' &&
     /^application\/json\b/i.test(type) &&
-    authorization.startsWith('Bearer ')
+    BEARER_API_KEY.test(authorization)
   );
 }
 
