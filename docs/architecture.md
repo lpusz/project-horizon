@@ -4,21 +4,21 @@ Modular monolith: one NestJS app, code split by feature (vertical slices), one P
 
 ## Modules
 
-| Path | Responsibility |
-| --- | --- |
-| `src/config` | Zod schema for environment variables; the app fails at boot when it is invalid |
-| `src/database` | Drizzle connection (`DatabaseModule`), `migrate.ts` release step |
-| `src/health` | `GET /api/health` (liveness), `GET /api/ready` (database check) |
-| `src/users` | `users` and `user_settings` tables, password verification (hash never leaves the module), first-login provisioning, `create-user` script |
-| `src/auth` | Session cookie authentication: global deny-by-default guard, `sessions` table store, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` |
-| `src/storage` | `FileStorageModule`: the default `StorageDisk` (`@nestjs/storage` `LocalDisk` rooted at `UPLOADS_DIR`), injected by features that keep files |
-| `src/applications` | The recruitment applications aggregate: `applications` table and its history entries, links and file attachments (`history/`, `links/`, `files/` subfolders share one module). List with search and sorting, CRUD, per-user isolation via composite owner foreign keys |
-| `src/api-keys` | `api_keys` table and key management for signed-in sessions (`GET/POST/DELETE /api/api-keys`); keys are stored as SHA-256 hashes |
-| `src/mcp` | `McpServerModule`: the MCP endpoint `POST /api/mcp` (`@nestjs/mcp`, Streamable HTTP, stateless). Opened only by an API key (`ApiKeyRoute()` in `src/auth/api-key.provider.ts`), never by a session; browser origins limited to localhost plus `CORS_ORIGINS`. Tools live in the feature that owns the data (`src/applications/mcp/`) and call its service, so they are owner-scoped like REST. Setup: [`mcp.md`](mcp.md) |
-| `src/rate-limit` | Global throttler guard, configured from env; counts HTTP requests only (an MCP tool call is counted through its POST) |
-| `src/app.setup.ts` | `configureApp`: `/api` global prefix, helmet, JSON body limits (16 MB for `/api/mcp`, 512 kB elsewhere), CORS, validation pipe, shutdown hooks; Swagger helpers |
-| `web/` | Angular SPA (standalone, signals, Tailwind + DaisyUI, Transloco i18n); its own `package.json`, excluded from root tooling (ADR 0007) |
-| `src/<feature>/` | Business features: module, controller, service, repository, schema, Zod schemas, tests |
+| Path               | Responsibility                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/config`       | Zod schema for environment variables; the app fails at boot when it is invalid                                                                                                                                                                                                                                                                                                                                           |
+| `src/database`     | Drizzle connection (`DatabaseModule`), `migrate.ts` release step                                                                                                                                                                                                                                                                                                                                                         |
+| `src/health`       | `GET /api/health` (liveness), `GET /api/ready` (database check)                                                                                                                                                                                                                                                                                                                                                          |
+| `src/users`        | `users` and `user_settings` tables, password verification (hash never leaves the module), first-login provisioning, `create-user` script                                                                                                                                                                                                                                                                                 |
+| `src/auth`         | Session cookie authentication: global deny-by-default guard, `sessions` table store, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`                                                                                                                                                                                                                                                                 |
+| `src/storage`      | `FileStorageModule`: the default `StorageDisk` (`@nestjs/storage` `LocalDisk` rooted at `UPLOADS_DIR`), injected by features that keep files                                                                                                                                                                                                                                                                             |
+| `src/applications` | The recruitment applications aggregate: `applications` table and its history entries, links and file attachments (`history/`, `links/`, `files/` subfolders share one module). List with search and sorting, CRUD, per-user isolation via composite owner foreign keys                                                                                                                                                   |
+| `src/api-keys`     | `api_keys` table and key management for signed-in sessions (`GET/POST/DELETE /api/api-keys`); keys are stored as SHA-256 hashes                                                                                                                                                                                                                                                                                          |
+| `src/mcp`          | `McpServerModule`: the MCP endpoint `POST /api/mcp` (`@nestjs/mcp`, Streamable HTTP, stateless). Opened only by an API key (`ApiKeyRoute()` in `src/auth/api-key.provider.ts`), never by a session; browser origins limited to localhost plus `CORS_ORIGINS`. Tools live in the feature that owns the data (`src/applications/mcp/`) and call its service, so they are owner-scoped like REST. Setup: [`mcp.md`](mcp.md) |
+| `src/rate-limit`   | Global throttler guard, configured from env; counts HTTP requests only (an MCP tool call is counted through its POST)                                                                                                                                                                                                                                                                                                    |
+| `src/app.setup.ts` | `configureApp`: `/api` global prefix, helmet, JSON body limits (16 MB for `/api/mcp`, 512 kB elsewhere), CORS, validation pipe, shutdown hooks; Swagger helpers                                                                                                                                                                                                                                                          |
+| `web/`             | Angular SPA (standalone, signals, Tailwind + DaisyUI, Transloco i18n); its own `package.json`, excluded from root tooling (ADR 0007)                                                                                                                                                                                                                                                                                     |
+| `src/<feature>/`   | Business features: module, controller, service, repository, schema, Zod schemas, tests                                                                                                                                                                                                                                                                                                                                   |
 
 All API routes live under the `/api` prefix.
 
@@ -45,15 +45,15 @@ An API key authenticates `/api/mcp` only; MCP tool calls go through the same ser
 
 ## Runtime topology
 
-| Service | Published port | Reachable from |
-| --- | --- | --- |
-| `web` (Nginx, SPA + proxy of `/api/`) | `127.0.0.1:8080` | SSH tunnel only |
-| `adminer` | `127.0.0.1:8081` | SSH tunnel only |
-| `app` (NestJS, port 3000) | none | `web` over `horizon_net` |
-| `db` (PostgreSQL 17) | none | `app`, `migrate`, `adminer` over `horizon_net` |
-| `uploads` volume | none | mounted at `/data/uploads` in `app` only |
-| `migrate` (one-shot) | none | runs before `app`, then exits |
+| Service                               | Published port   | Reachable from                                 |
+| ------------------------------------- | ---------------- | ---------------------------------------------- |
+| `web` (Nginx, SPA + proxy of `/api/`) | `127.0.0.1:8080` | SSH tunnel only                                |
+| `adminer`                             | `127.0.0.1:8081` | SSH tunnel only                                |
+| `app` (NestJS, port 3000)             | none             | `web` over `horizon_net`                       |
+| `db` (PostgreSQL 17)                  | none             | `app`, `migrate`, `adminer` over `horizon_net` |
+| `uploads` volume                      | none             | mounted at `/data/uploads` in `app` only       |
+| `migrate` (one-shot)                  | none             | runs before `app`, then exits                  |
 
-Routes are private unless marked `@Public()` (health, ready, login). An API key is accepted only on `@ApiKeyRoute()` routes (`/api/mcp`); everywhere else it counts as no credentials. The SPA guards `/` and `/status` and sends guests to `/login`.
+Routes are private unless marked `@Public()` (health, ready, login). An API key is accepted only on `@ApiKeyRoute()` routes (`/api/mcp`); everywhere else it counts as no credentials. The SPA guards `/`, `/status` and `/settings/api-keys` and sends guests to `/login`.
 
 Setup and hardening: [`deployment.md`](deployment.md). Decisions and their reasons: `docs/adr/`.
