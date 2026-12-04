@@ -600,6 +600,28 @@
         ]
       }
     },
+    "/api/export": {
+      "get": {
+        "operationId": "ExportController_download",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Self-contained ZIP backup of the signed-in user recruitment data and attachments",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "export"
+        ]
+      }
+    },
     "/api/applications/{applicationId}/files": {
       "post": {
         "operationId": "FilesController_upload",

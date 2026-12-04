@@ -13,6 +13,7 @@
     "add": "Dodaj",
     "empty": "—",
     "apiKeys": "Klucze API",
+    "exportData": "Eksportuj dane",
     "userMenu": "Menu użytkownika {{username}}",
     "accountMenu": "Menu konta"
   },
@@ -249,5 +250,13 @@
       "title": "Nie udało się wczytać kluczy",
       "description": "Sprawdź połączenie i spróbuj ponownie."
     }
+  },
+  "export": {
+    "title": "Eksport danych",
+    "description": "Wygeneruj i pobierz archiwum .zip zawierające wszystkie Twoje aplikacje rekrutacyjne, historię przebiegu, linki, notatki oraz wgrane załączniki.",
+    "privacyNote": "Kopia obejmuje wyłącznie Twoje dane rekrutacyjne — dane konta, hasło, ustawienia ani klucze API nie są dołączane.",
+    "download": "Pobierz kopię (.zip)",
+    "generating": "Generowanie kopii...",
+    "error": "Nie udało się wygenerować kopii zapasowej. Spróbuj ponownie."
   }
 }

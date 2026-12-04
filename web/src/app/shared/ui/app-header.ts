@@ -12,10 +12,11 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { TranslocoDirective } from '@jsverse/transloco';
 import { filter } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
+import { ExportDataDialog } from './export-data-dialog';
 
 @Component({
   selector: 'app-header',
-  imports: [TranslocoDirective, RouterLink, RouterLinkActive],
+  imports: [TranslocoDirective, RouterLink, RouterLinkActive, ExportDataDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app-header.html',
   host: {
@@ -32,6 +33,7 @@ export class AppHeader {
 
   protected readonly username = computed(() => this.auth.user()?.username ?? '');
   protected readonly menuOpen = signal(false);
+  protected readonly exportDialogOpen = signal(false);
 
   constructor() {
     this.router.events
@@ -48,6 +50,16 @@ export class AppHeader {
 
   protected closeMenu(): void {
     this.menuOpen.set(false);
+  }
+
+  protected openExportDialog(): void {
+    this.closeMenu();
+    this.exportDialogOpen.set(true);
+  }
+
+  protected closeExportDialog(): void {
+    this.exportDialogOpen.set(false);
+    this.menuTrigger()?.nativeElement.focus();
   }
 
   protected onDocumentClick(event: MouseEvent): void {
