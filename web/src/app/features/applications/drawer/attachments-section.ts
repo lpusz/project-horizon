@@ -39,6 +39,8 @@ export class AttachmentsSection {
 
   protected readonly accepted = ACCEPTED_FILES;
   protected readonly formatFileSize = formatFileSize;
+  protected readonly isPdf = (file: ApplicationFile): boolean =>
+    file.contentType === 'application/pdf';
   protected readonly added = (file: ApplicationFile): string =>
     formatDateTime(file.createdAt).slice(0, 10);
 

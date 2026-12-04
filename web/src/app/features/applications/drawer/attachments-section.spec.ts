@@ -14,6 +14,13 @@ const file: ApplicationFile = {
   sizeBytes: 1536,
   createdAt: '2026-01-05T10:00:00.000Z',
 };
+const docxFile: ApplicationFile = {
+  id: 'f2',
+  fileName: 'cover-letter.docx',
+  contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  sizeBytes: 2048,
+  createdAt: '2026-01-05T10:00:00.000Z',
+};
 const link: ApplicationLink = {
   id: 'l1',
   label: 'Recording',
@@ -31,7 +38,10 @@ describe('AttachmentsSection', () => {
     addLink: vi.fn(),
     updateLink: vi.fn(),
     removeLink: vi.fn(),
-    fileUrl: (id: string) => `/api/applications/a1/files/${id}`,
+    fileUrl: (id: string, disposition: 'attachment' | 'inline' = 'attachment') =>
+      disposition === 'inline'
+        ? `/api/applications/a1/files/${id}?disposition=inline`
+        : `/api/applications/a1/files/${id}`,
   };
   let fixture: ComponentFixture<AttachmentsSection>;
   let host: HTMLElement;
@@ -85,9 +95,37 @@ describe('AttachmentsSection', () => {
     expect(host.textContent).toContain('1,5 KB');
     const download = host.querySelector('a[download]') as HTMLAnchorElement;
     expect(download.getAttribute('href')).toBe('/api/applications/a1/files/f1');
-    const external = host.querySelector('a[target="_blank"]') as HTMLAnchorElement;
-    expect(external.getAttribute('href')).toBe(link.url);
+    const external = host.querySelector(`a[href="${link.url}"]`) as HTMLAnchorElement;
+    expect(external.getAttribute('target')).toBe('_blank');
     expect(external.getAttribute('rel')).toContain('noopener');
+  });
+
+  it('renders PDF filenames as inline new-tab links and keeps non-PDF filenames as plain text', async () => {
+    await render([file, docxFile]);
+
+    const pdfLink = host.querySelector(
+      'a[href="/api/applications/a1/files/f1?disposition=inline"]',
+    ) as HTMLAnchorElement;
+    expect(pdfLink).not.toBeNull();
+    expect(pdfLink.textContent?.trim()).toBe('cv.pdf');
+    expect(pdfLink.getAttribute('target')).toBe('_blank');
+    expect(pdfLink.getAttribute('rel')).toContain('noopener');
+    expect(pdfLink.getAttribute('rel')).toContain('noreferrer');
+    expect(pdfLink.getAttribute('aria-label')).toBe('Otwórz cv.pdf w nowej karcie');
+    expect(pdfLink.getAttribute('title')).toBe('Otwórz cv.pdf w nowej karcie');
+    expect(pdfLink.className).toContain('cursor-pointer');
+    expect(pdfLink.className).toContain('truncate');
+
+    const docxLink = host.querySelector(
+      'a[href="/api/applications/a1/files/f2?disposition=inline"]',
+    );
+    expect(docxLink).toBeNull();
+    expect(host.textContent).toContain('cover-letter.docx');
+
+    const downloads = host.querySelectorAll('a[download]');
+    expect(downloads).toHaveLength(2);
+    expect(downloads[0]?.getAttribute('href')).toBe('/api/applications/a1/files/f1');
+    expect(downloads[1]?.getAttribute('href')).toBe('/api/applications/a1/files/f2');
   });
 
   it('shows empty messages for files and links', async () => {

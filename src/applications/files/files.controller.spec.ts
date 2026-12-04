@@ -99,6 +99,68 @@ describe('FilesController', () => {
     expect(details.files.map((f) => f.id)).toEqual([file.id]);
   });
 
+  it('serves a PDF inline when disposition=inline is requested, preserving UTF-8 filename', async () => {
+    const res = await upload(alice, pdf, 'CV — Łukasz (2026).pdf');
+    const file = (await res.json()) as Json;
+
+    const preview = await t.call(
+      alice,
+      'GET',
+      `${path}/files/${file.id}?disposition=inline`,
+    );
+    expect(preview.status).toBe(200);
+    expect(preview.headers.get('content-type')).toContain('application/pdf');
+    const disposition = preview.headers.get('content-disposition') ?? '';
+    expect(disposition).toMatch(/^inline;/);
+    expect(disposition).toContain(
+      "filename*=UTF-8''CV%20%E2%80%94%20%C5%81ukasz%20%282026%29.pdf",
+    );
+    expect(Buffer.from(await preview.arrayBuffer()).equals(pdf)).toBe(true);
+  });
+
+  it('forces attachment disposition for non-PDF files even when disposition=inline is requested', async () => {
+    const res = await upload(alice, png, 'scan.png', 'image/png');
+    const file = (await res.json()) as Json;
+
+    const preview = await t.call(
+      alice,
+      'GET',
+      `${path}/files/${file.id}?disposition=inline`,
+    );
+    expect(preview.status).toBe(200);
+    expect(preview.headers.get('content-type')).toContain('image/png');
+    expect(preview.headers.get('content-disposition')).toMatch(/^attachment;/);
+  });
+
+  it('answers 400 for an invalid disposition or unknown query parameter', async () => {
+    const file = (await (await upload(alice, pdf)).json()) as Json;
+    expect(
+      (
+        await t.call(
+          alice,
+          'GET',
+          `${path}/files/${file.id}?disposition=embedded`,
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (await t.call(alice, 'GET', `${path}/files/${file.id}?extra=1`)).status,
+    ).toBe(400);
+  });
+
+  it('answers 401 when requesting inline preview without a session', async () => {
+    const file = (await (await upload(alice, pdf)).json()) as Json;
+    expect(
+      (
+        await t.call(
+          undefined,
+          'GET',
+          `${path}/files/${file.id}?disposition=inline`,
+        )
+      ).status,
+    ).toBe(401);
+  });
+
   it('accepts a PNG image', async () => {
     expect((await upload(alice, png, 'scan.png', 'image/png')).status).toBe(
       201,
@@ -133,10 +195,13 @@ describe('FilesController', () => {
     expect(t.disk.keys()).toEqual([]);
   });
 
-  it("answers 404 for downloading or deleting another user's file", async () => {
+  it("answers 404 for downloading, previewing, or deleting another user's file", async () => {
     const file = (await (await upload(alice, pdf)).json()) as Json;
     const filePath = `${path}/files/${file.id}`;
     expect((await t.call(bob, 'GET', filePath)).status).toBe(404);
+    expect(
+      (await t.call(bob, 'GET', `${filePath}?disposition=inline`)).status,
+    ).toBe(404);
     expect((await t.call(bob, 'DELETE', filePath)).status).toBe(404);
     expect(t.disk.keys()).toHaveLength(1);
   });
