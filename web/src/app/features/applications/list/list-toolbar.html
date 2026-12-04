@@ -1,44 +1,70 @@
 <div *transloco="let t" class="flex flex-wrap items-center justify-between gap-3 py-3">
-  <label class="input w-full max-w-sm">
-    <svg
-      class="text-base-content/45 size-4"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      aria-hidden="true"
-    >
-      <circle cx="9" cy="9" r="5.5" />
-      <path d="M13.5 13.5 17 17" stroke-linecap="round" />
-    </svg>
-    <input
-      type="search"
-      [value]="query()"
-      [placeholder]="t('applications.toolbar.searchPlaceholder')"
-      [attr.aria-label]="t('applications.toolbar.searchLabel')"
-      (input)="onQueryInput($event)"
-      (keydown.escape)="onQueryEscape($event)"
-    />
-    @if (query()) {
-      <button
-        type="button"
-        class="btn btn-ghost btn-xs btn-square"
-        [attr.aria-label]="t('applications.toolbar.clearSearch')"
-        (click)="cleared.emit()"
+  <div class="flex w-full max-w-sm items-center gap-2">
+    <label class="input min-w-0 flex-1">
+      <svg
+        class="text-base-content/45 size-4"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
       >
-        <svg
-          class="size-3.5"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
+        <circle cx="9" cy="9" r="5.5" />
+        <path d="M13.5 13.5 17 17" stroke-linecap="round" />
+      </svg>
+      <input
+        type="search"
+        [value]="query()"
+        [placeholder]="t('applications.toolbar.searchPlaceholder')"
+        [attr.aria-label]="t('applications.toolbar.searchLabel')"
+        (input)="onQueryInput($event)"
+        (keydown.escape)="onQueryEscape($event)"
+      />
+      @if (query()) {
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs btn-square"
+          [attr.aria-label]="t('applications.toolbar.clearSearch')"
+          (click)="cleared.emit()"
         >
-          <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round" />
-        </svg>
-      </button>
-    }
-  </label>
+          <svg
+            class="size-3.5"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round" />
+          </svg>
+        </button>
+      }
+    </label>
+    <button
+      type="button"
+      class="btn btn-sm btn-ghost btn-square shrink-0"
+      [attr.aria-label]="t('applications.toolbar.refresh')"
+      [title]="t('applications.toolbar.refresh')"
+      [disabled]="refreshing()"
+      (click)="refreshClicked.emit()"
+    >
+      <svg
+        class="size-4"
+        [class.animate-spin]="refreshing()"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <path
+          d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+  </div>
 
   <div class="flex items-center gap-2">
     <div class="join">
@@ -87,30 +113,6 @@
         </span>
       </button>
     </div>
-    <button
-      type="button"
-      class="btn btn-sm btn-ghost btn-square"
-      [attr.aria-label]="t('applications.toolbar.refresh')"
-      [title]="t('applications.toolbar.refresh')"
-      [disabled]="refreshing()"
-      (click)="refreshClicked.emit()"
-    >
-      <svg
-        class="size-4"
-        [class.animate-spin]="refreshing()"
-        viewBox="0 0 20 20"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        aria-hidden="true"
-      >
-        <path
-          d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-    </button>
     <button type="button" class="btn btn-primary btn-sm font-medium" (click)="addClicked.emit()">
       {{ t('applications.toolbar.add') }}
     </button>
