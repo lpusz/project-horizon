@@ -1,5 +1,179 @@
-<section class="flex flex-col gap-4 pt-5" *transloco="let t">
-  <!-- Header & urgency presets -->
+<section class="flex flex-col gap-4" *transloco="let t">
+  <!-- Unified toolbar matching Lista (search + refresh on left, reusable sort + filters on right) -->
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+      <div class="flex w-full max-w-sm items-center gap-2">
+        <label class="input min-w-0 flex-1">
+          <svg
+            class="text-base-content/45 size-4"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <circle cx="9" cy="9" r="5.5" />
+            <path d="M13.5 13.5 17 17" stroke-linecap="round" />
+          </svg>
+          <input
+            type="search"
+            [value]="searchQuery()"
+            [placeholder]="t('timeline.searchPlaceholder')"
+            [attr.aria-label]="t('timeline.searchPlaceholder')"
+            (input)="setSearchQuery($any($event.target).value)"
+            (keydown)="onSearchKeydown($event)"
+          />
+          @if (searchQuery()) {
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs btn-square"
+              [attr.aria-label]="t('applications.toolbar.clearSearch')"
+              (click)="clearSearch()"
+            >
+              <svg
+                class="size-3.5"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round" />
+              </svg>
+            </button>
+          }
+        </label>
+
+        <button
+          type="button"
+          class="btn btn-ghost btn-square shrink-0"
+          [attr.aria-label]="t('timeline.refresh')"
+          [title]="t('timeline.refresh')"
+          [disabled]="state() === 'loading'"
+          (click)="reload()"
+        >
+          <svg
+            class="size-4"
+            [class.animate-spin]="state() === 'loading'"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path
+              d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <app-sort-control
+          [options]="sortOptions(t)"
+          [field]="sortMode()"
+          [order]="sortOrder()"
+          [label]="t('timeline.sort.label')"
+          (fieldChange)="setSortMode($event)"
+          (orderToggled)="toggleSortOrder()"
+        />
+
+        <app-filter-menu
+          [activeCount]="activeFilterCount()"
+          [panelLabel]="t('timeline.filters.panelLabel')"
+          (cleared)="clearPanelFilters()"
+        >
+          <div>
+            <p class="text-base-content/70 mb-2 text-xs font-semibold tracking-wide uppercase">
+              {{ t('timeline.filters.statusLabel') }}
+            </p>
+            <div class="flex flex-col gap-1.5">
+              @for (filter of urgencyFilters; track filter) {
+                <label class="flex cursor-pointer items-center justify-between gap-2 text-sm">
+                  <span class="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      class="checkbox checkbox-xs"
+                      [checked]="selectedUrgencies().includes(filter)"
+                      (change)="toggleUrgency(filter)"
+                    />
+                    <span>{{ t(urgencyI18nKey[filter]) }}</span>
+                  </span>
+                  <span class="badge badge-ghost badge-xs tabular-nums">
+                    {{ presetCounts()[filter] }}
+                  </span>
+                </label>
+              }
+            </div>
+          </div>
+
+          <div class="border-base-300 border-t pt-3">
+            <p class="text-base-content/70 mb-2 text-xs font-semibold tracking-wide uppercase">
+              {{ t('timeline.filters.engagementLabel') }}
+            </p>
+            <div class="flex flex-col gap-1.5">
+              @for (engagement of engagements; track engagement) {
+                <label class="flex cursor-pointer items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    class="checkbox checkbox-xs"
+                    [checked]="selectedEngagements().includes(engagement)"
+                    (change)="toggleEngagement(engagement)"
+                  />
+                  <span>{{ t('applications.engagement.' + engagement) }}</span>
+                </label>
+              }
+            </div>
+          </div>
+        </app-filter-menu>
+      </div>
+    </div>
+
+    @if (activeFilterCount() > 0) {
+      <div class="flex flex-wrap items-center gap-2 pb-1">
+        @for (filter of selectedUrgencies(); track filter) {
+          <span class="badge badge-outline border-base-300 gap-1.5 py-2.5 text-xs">
+            <span>{{ t('timeline.filters.statusLabel') }}: {{ t(urgencyI18nKey[filter]) }}</span>
+            <button
+              type="button"
+              class="hover:text-error cursor-pointer leading-none font-bold"
+              [attr.aria-label]="t('applications.filters.removeChip')"
+              (click)="toggleUrgency(filter)"
+            >
+              ×
+            </button>
+          </span>
+        }
+        @for (engagement of selectedEngagements(); track engagement) {
+          <span class="badge badge-outline border-base-300 gap-1.5 py-2.5 text-xs">
+            <span>
+              {{ t('timeline.filters.engagementLabel') }}:
+              {{ t('applications.engagement.' + engagement) }}
+            </span>
+            <button
+              type="button"
+              class="hover:text-error cursor-pointer leading-none font-bold"
+              [attr.aria-label]="t('applications.filters.removeChip')"
+              (click)="toggleEngagement(engagement)"
+            >
+              ×
+            </button>
+          </span>
+        }
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs text-base-content/70 font-medium"
+          (click)="clearPanelFilters()"
+        >
+          {{ t('applications.filters.clearAll') }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Timeline-specific controls: zoom, today, show finished -->
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-lg font-semibold tracking-tight">{{ t('timeline.title') }}</h1>
@@ -16,7 +190,7 @@
         @for (option of zoomOptions; track option) {
           <button
             type="button"
-            class="btn btn-sm join-item font-medium"
+            class="btn join-item font-medium"
             [class.btn-primary]="zoom() === option"
             [class.btn-outline]="zoom() !== option"
             [class.border-base-300]="zoom() !== option"
@@ -30,7 +204,7 @@
 
       <button
         type="button"
-        class="btn btn-outline btn-sm border-base-300 hidden font-medium md:inline-flex"
+        class="btn btn-outline border-base-300 hidden font-medium md:inline-flex"
         (click)="scrollToToday()"
       >
         <span class="bg-accent inline-block size-1.5 rounded-full" aria-hidden="true"></span>
@@ -40,135 +214,14 @@
       <label class="label cursor-pointer gap-2 py-0 text-sm">
         <input
           type="checkbox"
-          class="toggle toggle-sm"
+          class="toggle"
           [checked]="includeFinished()"
           (change)="toggleFinished()"
         />
         <span>{{ t('timeline.showFinished') }}</span>
       </label>
-
-      <button
-        type="button"
-        class="btn btn-sm btn-ghost btn-square shrink-0"
-        [attr.aria-label]="t('timeline.refresh')"
-        [title]="t('timeline.refresh')"
-        [disabled]="state() === 'loading'"
-        (click)="reload()"
-      >
-        <svg
-          class="size-4"
-          [class.animate-spin]="state() === 'loading'"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          aria-hidden="true"
-        >
-          <path
-            d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </button>
     </div>
   </div>
-
-  <!-- Urgency presets & light filters -->
-  @if (!isEmpty()) {
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div
-        class="flex flex-wrap items-center gap-1.5"
-        role="group"
-        [attr.aria-label]="t('timeline.presets.label')"
-      >
-        <button
-          type="button"
-          class="btn btn-sm gap-1.5 font-medium"
-          [class.btn-primary]="preset() === 'all_active'"
-          [class.btn-outline]="preset() !== 'all_active'"
-          [class.border-base-300]="preset() !== 'all_active'"
-          [attr.aria-pressed]="preset() === 'all_active'"
-          (click)="selectPreset('all_active')"
-        >
-          {{ t('timeline.presets.allActive') }}
-          <span class="badge badge-xs tabular-nums">{{ presetCounts().all_active }}</span>
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-sm gap-1.5 font-medium"
-          [class.btn-warning]="preset() === 'follow_up'"
-          [class.btn-outline]="preset() !== 'follow_up'"
-          [class.border-base-300]="preset() !== 'follow_up'"
-          [attr.aria-pressed]="preset() === 'follow_up'"
-          (click)="selectPreset('follow_up')"
-        >
-          {{ t('timeline.presets.followUp') }}
-          <span class="badge badge-xs tabular-nums">{{ presetCounts().follow_up }}</span>
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-sm gap-1.5 font-medium"
-          [class.btn-neutral]="preset() === 'stale'"
-          [class.btn-outline]="preset() !== 'stale'"
-          [class.border-base-300]="preset() !== 'stale'"
-          [attr.aria-pressed]="preset() === 'stale'"
-          (click)="selectPreset('stale')"
-        >
-          {{ t('timeline.presets.stale') }}
-          <span class="badge badge-xs tabular-nums">{{ presetCounts().stale }}</span>
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-sm gap-1.5 font-medium"
-          [class.btn-success]="preset() === 'in_progress'"
-          [class.btn-outline]="preset() !== 'in_progress'"
-          [class.border-base-300]="preset() !== 'in_progress'"
-          [attr.aria-pressed]="preset() === 'in_progress'"
-          (click)="selectPreset('in_progress')"
-        >
-          {{ t('timeline.presets.inProgress') }}
-          <span class="badge badge-xs tabular-nums">{{ presetCounts().in_progress }}</span>
-        </button>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <input
-          type="search"
-          class="input input-sm border-base-300 w-52"
-          [value]="searchQuery()"
-          [placeholder]="t('timeline.searchPlaceholder')"
-          [attr.aria-label]="t('timeline.searchPlaceholder')"
-          (input)="setSearchQuery($any($event.target).value)"
-        />
-
-        <select
-          class="select select-sm"
-          [value]="engagement()"
-          [attr.aria-label]="t('timeline.engagementFilter')"
-          (change)="setEngagement($any($event.target).value)"
-        >
-          <option value="all">{{ t('timeline.allEngagements') }}</option>
-          @for (item of engagements; track item) {
-            <option [value]="item">{{ t('applications.engagement.' + item) }}</option>
-          }
-        </select>
-
-        <select
-          class="select select-sm"
-          [value]="sortMode()"
-          [attr.aria-label]="t('timeline.sort.label')"
-          (change)="setSortMode($any($event.target).value)"
-        >
-          <option value="appliedOn">{{ t('timeline.sort.appliedOn') }}</option>
-          <option value="urgency">{{ t('timeline.sort.urgency') }}</option>
-        </select>
-      </div>
-    </div>
-  }
 
   @switch (state()) {
     @case ('loading') {

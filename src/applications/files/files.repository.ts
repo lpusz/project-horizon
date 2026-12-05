@@ -66,12 +66,13 @@ function buildUserFilesWhere(
 ): SQL | undefined {
   const phrase = query.q?.trim();
   const pattern = phrase ? `%${escapeLike(phrase)}%` : undefined;
+  const allowedMimes = query.type?.length
+    ? query.type.flatMap((t) => FILE_TYPE_MIMES[t])
+    : undefined;
   return and(
     eq(files.userId, userId),
     eq(applications.userId, userId),
-    query.type
-      ? inArray(files.contentType, [...FILE_TYPE_MIMES[query.type]])
-      : undefined,
+    allowedMimes ? inArray(files.contentType, allowedMimes) : undefined,
     pattern
       ? or(
           ilike(files.fileName, pattern),
@@ -119,10 +120,15 @@ export class FilesRepository {
     userId: string,
     query: UserFilesQuery,
   ): Promise<UserFilesResponse> {
+    const direction = query.order === 'asc' ? asc : desc;
     const orderBy =
       query.sort === 'appliedOn'
-        ? [desc(applications.appliedOn), desc(files.createdAt), desc(files.id)]
-        : [desc(files.createdAt), desc(files.id)];
+        ? [
+            direction(applications.appliedOn),
+            direction(files.createdAt),
+            direction(files.id),
+          ]
+        : [direction(files.createdAt), direction(files.id)];
 
     const [[countRow], rows] = await Promise.all([
       this.db

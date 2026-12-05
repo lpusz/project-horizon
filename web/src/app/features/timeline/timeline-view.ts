@@ -14,10 +14,12 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { ENGAGEMENTS, Engagement } from '../applications/data/applications.types';
+import { ENGAGEMENTS, Engagement, SortOrder } from '../applications/data/applications.types';
 import { formatDate, todayIso } from '../applications/lib/dates';
 import { EngagementBadge } from '../applications/ui/engagement-badge';
 import { StatusBadge } from '../applications/ui/status-badge';
+import { FilterMenu } from '../../shared/ui/filter-menu';
+import { SortControl, SortOption } from '../../shared/ui/sort-control';
 import { TimelineApi } from './data/timeline.api';
 import {
   TimelineApplication,
@@ -62,11 +64,29 @@ function defaultZoom(): TimelineZoom {
   return 'day';
 }
 
+type UrgencyFilter = Exclude<TimelinePreset, 'all_active'>;
+
+const URGENCY_FILTERS: readonly UrgencyFilter[] = ['follow_up', 'stale', 'in_progress'];
+const TIMELINE_SORT_MODES: readonly TimelineSortMode[] = ['appliedOn', 'urgency'];
+
+const URGENCY_I18N_KEY: Record<UrgencyFilter, string> = {
+  follow_up: 'timeline.presets.followUp',
+  stale: 'timeline.presets.stale',
+  in_progress: 'timeline.presets.inProgress',
+};
+
 // Standalone, self-contained roadmap timeline view: fetches its own data and can move
 // to a dedicated route or sidebar without coupling to ApplicationsPage or ApplicationsStore.
 @Component({
   selector: 'app-timeline-view',
-  imports: [TranslocoDirective, StatusBadge, EngagementBadge, TimelineMobileCards],
+  imports: [
+    TranslocoDirective,
+    StatusBadge,
+    EngagementBadge,
+    TimelineMobileCards,
+    SortControl,
+    FilterMenu,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './timeline-view.html',
 })
@@ -83,6 +103,8 @@ export class TimelineView {
   readonly switchToList = output<void>();
 
   protected readonly engagements = ENGAGEMENTS;
+  protected readonly urgencyFilters = URGENCY_FILTERS;
+  protected readonly urgencyI18nKey = URGENCY_I18N_KEY;
   protected readonly zoomOptions: readonly TimelineZoom[] = ['day', 'week', 'month'];
   protected readonly skeletonRows = [1, 2, 3, 4, 5];
   protected readonly formatDate = formatDate;
@@ -91,10 +113,11 @@ export class TimelineView {
   protected readonly items = signal<TimelineApplication[]>([]);
   protected readonly totalApplications = signal(0);
   protected readonly includeFinished = signal(false);
-  protected readonly preset = signal<TimelinePreset>('all_active');
-  protected readonly engagement = signal<Engagement | 'all'>('all');
+  protected readonly selectedUrgencies = signal<UrgencyFilter[]>([]);
+  protected readonly selectedEngagements = signal<Engagement[]>([]);
   protected readonly searchQuery = signal('');
   protected readonly sortMode = signal<TimelineSortMode>('appliedOn');
+  protected readonly sortOrder = signal<SortOrder>('desc');
   protected readonly zoom = signal<TimelineZoom>(defaultZoom());
 
   protected readonly inspectedRow = signal<TimelineRowModel | null>(null);
@@ -139,12 +162,12 @@ export class TimelineView {
 
   protected readonly filteredItems = computed(() => {
     const now = this.today();
-    const activePreset = this.preset();
-    const selectedEngagement = this.engagement();
+    const urgencies = this.selectedUrgencies();
+    const engagements = this.selectedEngagements();
     const query = this.searchQuery().trim().toLowerCase();
 
     return this.items().filter((app) => {
-      if (selectedEngagement !== 'all' && app.engagement !== selectedEngagement) {
+      if (engagements.length > 0 && !engagements.includes(app.engagement)) {
         return false;
       }
       if (
@@ -154,13 +177,15 @@ export class TimelineView {
       ) {
         return false;
       }
-      if (activePreset === 'all_active') return true;
-      if (activePreset === 'in_progress') {
-        return app.status === 'in_progress' || app.status === 'offer';
-      }
-      if (app.status !== 'no_response') return false;
-      const phase = classifyNoResponsePhase(diffDaysIso(app.appliedOn, now));
-      return activePreset === 'follow_up' ? phase === 'follow_up' : phase === 'stale';
+      if (urgencies.length === 0) return true;
+      return urgencies.some((filter) => {
+        if (filter === 'in_progress') {
+          return app.status === 'in_progress' || app.status === 'offer';
+        }
+        if (app.status !== 'no_response') return false;
+        const phase = classifyNoResponsePhase(diffDaysIso(app.appliedOn, now));
+        return filter === 'follow_up' ? phase === 'follow_up' : phase === 'stale';
+      });
     });
   });
 
@@ -177,16 +202,22 @@ export class TimelineView {
     const now = this.today();
     const currentZoom = this.zoom();
     const mode = this.sortMode();
+    const direction = this.sortOrder() === 'asc' ? 1 : -1;
 
     const built = this.filteredItems().map((app) => buildTimelineRow(app, start, now, currentZoom));
 
     return built.sort((a, b) => {
       if (mode === 'urgency' && a.urgencyRank !== b.urgencyRank) {
-        return a.urgencyRank - b.urgencyRank;
+        // Higher urgency has lower rank (0 = most urgent), so 'desc' puts most urgent first.
+        return (b.urgencyRank - a.urgencyRank) * direction;
       }
-      return b.app.appliedOn.localeCompare(a.app.appliedOn);
+      return a.app.appliedOn.localeCompare(b.app.appliedOn) * direction;
     });
   });
+
+  protected readonly activeFilterCount = computed(
+    () => this.selectedUrgencies().length + this.selectedEngagements().length,
+  );
 
   protected readonly isEmpty = computed(
     () => this.state() === 'ready' && this.totalApplications() === 0,
@@ -205,10 +236,7 @@ export class TimelineView {
   );
 
   protected readonly hasActiveFilters = computed(
-    () =>
-      this.preset() !== 'all_active' ||
-      this.engagement() !== 'all' ||
-      this.searchQuery().trim().length > 0,
+    () => this.activeFilterCount() > 0 || this.searchQuery().trim().length > 0,
   );
 
   private hasCenteredInitial = false;
@@ -234,22 +262,47 @@ export class TimelineView {
     this.load(this.includeFinished());
   }
 
+  protected sortOptions(translate: (key: string) => string): SortOption[] {
+    return TIMELINE_SORT_MODES.map((mode) => ({
+      value: mode,
+      label: translate(`timeline.sort.${mode}`),
+    }));
+  }
+
   protected toggleFinished(): void {
     this.includeFinished.update((v) => !v);
   }
 
-  protected selectPreset(next: TimelinePreset): void {
-    this.preset.set(next);
+  protected toggleUrgency(filter: UrgencyFilter): void {
+    this.selectedUrgencies.update((current) =>
+      current.includes(filter) ? current.filter((item) => item !== filter) : [...current, filter],
+    );
   }
 
-  protected setEngagement(value: string): void {
-    if (value === 'all' || value === 'low' || value === 'medium' || value === 'high') {
-      this.engagement.set(value);
-    }
+  protected toggleEngagement(value: Engagement): void {
+    this.selectedEngagements.update((current) =>
+      current.includes(value) ? current.filter((item) => item !== value) : [...current, value],
+    );
+  }
+
+  protected clearPanelFilters(): void {
+    this.selectedUrgencies.set([]);
+    this.selectedEngagements.set([]);
   }
 
   protected setSearchQuery(value: string): void {
     this.searchQuery.set(value);
+  }
+
+  protected clearSearch(): void {
+    this.searchQuery.set('');
+  }
+
+  protected onSearchKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.searchQuery()) {
+      event.preventDefault();
+      this.clearSearch();
+    }
   }
 
   protected setSortMode(value: string): void {
@@ -258,13 +311,16 @@ export class TimelineView {
     }
   }
 
+  protected toggleSortOrder(): void {
+    this.sortOrder.update((order) => (order === 'desc' ? 'asc' : 'desc'));
+  }
+
   protected setZoom(next: TimelineZoom): void {
     this.zoom.set(next);
   }
 
   protected resetFilters(): void {
-    this.preset.set('all_active');
-    this.engagement.set('all');
+    this.clearPanelFilters();
     this.searchQuery.set('');
   }
 

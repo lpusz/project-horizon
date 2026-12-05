@@ -362,11 +362,27 @@
             "required": false,
             "in": "query",
             "schema": {
-              "type": "string",
-              "enum": [
-                "pdf",
-                "image",
-                "document"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "pdf",
+                    "image",
+                    "document"
+                  ]
+                },
+                {
+                  "maxItems": 3,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "pdf",
+                      "image",
+                      "document"
+                    ]
+                  }
+                }
               ]
             }
           },
@@ -380,6 +396,19 @@
               "enum": [
                 "uploadedAt",
                 "appliedOn"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
               ]
             }
           }

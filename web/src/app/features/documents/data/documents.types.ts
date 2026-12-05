@@ -1,6 +1,6 @@
-import { ApplicationStatus } from '../../applications/data/applications.types';
+import { ApplicationStatus, SortOrder } from '../../applications/data/applications.types';
 
-export type DocumentTypeFilter = 'all' | 'pdf' | 'image' | 'document';
+export type DocumentTypeFilter = 'pdf' | 'image' | 'document';
 export type DocumentSortField = 'uploadedAt' | 'appliedOn';
 
 export type UserDocument = {
@@ -18,8 +18,9 @@ export type UserDocument = {
 
 export type DocumentsQuery = {
   q?: string;
-  type?: Exclude<DocumentTypeFilter, 'all'>;
+  types: readonly DocumentTypeFilter[];
   sort: DocumentSortField;
+  order: SortOrder;
 };
 
 export type DocumentsResponse = {

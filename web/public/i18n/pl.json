@@ -353,8 +353,13 @@
     },
     "sort": {
       "label": "Kolejność wierszy",
-      "appliedOn": "Data aplikacji (najnowsze)",
+      "appliedOn": "Data aplikacji",
       "urgency": "Priorytet i status"
+    },
+    "filters": {
+      "panelLabel": "Filtry osi czasu",
+      "statusLabel": "Status i pilność",
+      "engagementLabel": "Zaangażowanie"
     },
     "markers": {
       "day14": "Dzień 14 · Czas na follow-up ({{date}})",
@@ -420,8 +425,8 @@
     },
     "sortLabel": "Sortuj dokumenty",
     "sort": {
-      "uploadedAt": "Data dodania (najnowsze)",
-      "appliedOn": "Data aplikacji (najnowsze)"
+      "uploadedAt": "Data dodania",
+      "appliedOn": "Data aplikacji"
     },
     "card": {
       "openInline": "Otwórz {{name}} w nowej karcie",

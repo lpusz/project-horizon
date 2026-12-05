@@ -132,7 +132,7 @@ describe('DocumentsView', () => {
     expect(text()).toContain('CV-2026.pdf');
   });
 
-  it('filters by type via the Filtry popover, sorts, searches with debounce, and resets when no results match', async () => {
+  it('supports multi-select type checkboxes in Filtry, sort field + asc/desc order, search, and reset', async () => {
     api.list.mockReturnValue(of({ items: [makeDoc()], totalCount: 2 }));
     await render();
 
@@ -143,14 +143,33 @@ describe('DocumentsView', () => {
     filtersButton.click();
     await fixture.whenStable();
 
+    // Multi-select checkboxes without an "Wszystkie" option
+    const checkboxes = Array.from(
+      host.querySelectorAll('input[type="checkbox"]'),
+    ) as HTMLInputElement[];
+    expect(checkboxes).toHaveLength(3);
+    expect(text()).not.toContain('Wszystkie');
+
     api.list.mockClear();
-    api.list.mockReturnValue(of({ items: [], totalCount: 2 }));
-    const pdfRadio = Array.from(
-      host.querySelectorAll('input[type="radio"]'),
-    )[1] as HTMLInputElement;
-    pdfRadio.dispatchEvent(new Event('change'));
+    api.list.mockReturnValue(of({ items: [makeDoc()], totalCount: 2 }));
+    checkboxes[0]!.dispatchEvent(new Event('change')); // PDF
     await fixture.whenStable();
-    expect(api.list).toHaveBeenCalledWith({ q: undefined, type: 'pdf', sort: 'uploadedAt' });
+    expect(api.list).toHaveBeenLastCalledWith({
+      q: undefined,
+      types: ['pdf'],
+      sort: 'uploadedAt',
+      order: 'desc',
+    });
+
+    api.list.mockReturnValue(of({ items: [], totalCount: 2 }));
+    checkboxes[1]!.dispatchEvent(new Event('change')); // + Obrazy
+    await fixture.whenStable();
+    expect(api.list).toHaveBeenLastCalledWith({
+      q: undefined,
+      types: ['pdf', 'image'],
+      sort: 'uploadedAt',
+      order: 'desc',
+    });
     expect(text()).toContain('Brak dokumentów spełniających kryteria');
 
     const resetBtn = Array.from(host.querySelectorAll('button')).find(
@@ -161,8 +180,9 @@ describe('DocumentsView', () => {
     await fixture.whenStable();
     expect(api.list).toHaveBeenLastCalledWith({
       q: undefined,
-      type: undefined,
+      types: [],
       sort: 'uploadedAt',
+      order: 'desc',
     });
 
     const sortSelect = host.querySelector('select') as HTMLSelectElement;
@@ -171,8 +191,21 @@ describe('DocumentsView', () => {
     await fixture.whenStable();
     expect(api.list).toHaveBeenLastCalledWith({
       q: undefined,
-      type: undefined,
+      types: [],
       sort: 'appliedOn',
+      order: 'desc',
+    });
+
+    const orderToggle = host.querySelector(
+      'button[aria-label="Zmień kierunek sortowania"]',
+    ) as HTMLButtonElement;
+    orderToggle.click();
+    await fixture.whenStable();
+    expect(api.list).toHaveBeenLastCalledWith({
+      q: undefined,
+      types: [],
+      sort: 'appliedOn',
+      order: 'asc',
     });
 
     const search = host.querySelector('input[type="search"]') as HTMLInputElement;
@@ -182,8 +215,9 @@ describe('DocumentsView', () => {
     await fixture.whenStable();
     expect(api.list).toHaveBeenLastCalledWith({
       q: 'Acme',
-      type: undefined,
+      types: [],
       sort: 'appliedOn',
+      order: 'asc',
     });
   });
 

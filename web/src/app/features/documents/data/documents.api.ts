@@ -9,10 +9,10 @@ const BASE = '/api/applications';
 export class DocumentsApi {
   private readonly http = inject(HttpClient);
 
-  list({ q, type, sort }: DocumentsQuery): Observable<DocumentsResponse> {
-    let params = new HttpParams().set('sort', sort);
+  list({ q, types, sort, order }: DocumentsQuery): Observable<DocumentsResponse> {
+    let params = new HttpParams().set('sort', sort).set('order', order);
     if (q?.trim()) params = params.set('q', q.trim());
-    if (type) params = params.set('type', type);
+    for (const type of types) params = params.append('type', type);
     return this.http.get<DocumentsResponse>(`${BASE}/files`, { params });
   }
 
