@@ -66,7 +66,9 @@ describe('TimelineView', () => {
       b.textContent?.includes(label),
     ) as HTMLButtonElement;
 
-  const render = async (response: TimelineResponse = { items: sampleApps, totalApplications: 4 }) => {
+  const render = async (
+    response: TimelineResponse = { items: sampleApps, totalApplications: 4 },
+  ) => {
     api.get.mockReturnValue(of(response));
     fixture = TestBed.createComponent(TimelineView);
     fixture.componentRef.setInput('todayOverride', TODAY);
@@ -120,19 +122,34 @@ describe('TimelineView', () => {
     expect(text()).toContain('Finished Co');
   });
 
-  it('filters rows with urgency presets and emits openApplication on click', async () => {
+  it('filters rows with multi-select Filtry checkboxes and emits openApplication on click', async () => {
     await render();
     expect(text()).toContain('Fresh Co');
     expect(text()).toContain('FollowUp Labs');
     expect(text()).toContain('Ghost Corp');
     expect(text()).toContain('Active Inc');
 
-    buttonContaining('Do follow-upu').click();
+    buttonContaining('Filtry').click();
+    await fixture.whenStable();
+
+    const checkboxFor = (label: string) =>
+      Array.from(host.querySelectorAll('label'))
+        .find((el) => el.textContent?.includes(label))
+        ?.querySelector('input[type="checkbox"]') as HTMLInputElement;
+
+    checkboxFor('Do follow-upu').dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(text()).toContain('FollowUp Labs');
     expect(text()).not.toContain('Ghost Corp');
 
-    buttonContaining('Martwe tematy (> 30 dni)').click();
+    // Selecting a second urgency filter shows both
+    checkboxFor('Martwe tematy (> 30 dni)').dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(text()).toContain('FollowUp Labs');
+    expect(text()).toContain('Ghost Corp');
+
+    // Unchecking the first leaves only Ghost Corp
+    checkboxFor('Do follow-upu').dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(text()).toContain('Ghost Corp');
     expect(text()).not.toContain('FollowUp Labs');

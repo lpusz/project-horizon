@@ -86,6 +86,9 @@ describe('UserFilesController', () => {
       (await t.call(alice, 'GET', '/applications/files?sort=sizeBytes')).status,
     ).toBe(400);
     expect(
+      (await t.call(alice, 'GET', '/applications/files?order=random')).status,
+    ).toBe(400);
+    expect(
       (await t.call(alice, 'GET', '/applications/files?extra=1')).status,
     ).toBe(400);
     expect(
@@ -192,9 +195,17 @@ describe('UserFilesController', () => {
       await t.call(alice, 'GET', '/applications/files?type=document')
     ).json()) as UserFilesResponse;
     expect(onlyDocs.items).toEqual([]);
+
+    const pdfAndImage = (await (
+      await t.call(alice, 'GET', '/applications/files?type=pdf&type=image')
+    ).json()) as UserFilesResponse;
+    expect(pdfAndImage.items.map((f) => f.fileName).sort()).toEqual([
+      'cv-backend.pdf',
+      'portfolio-shot.png',
+    ]);
   });
 
-  it('sorts by appliedOn when requested', async () => {
+  it('sorts by appliedOn in descending and ascending order', async () => {
     const olderApp = await createApp(alice, {
       company: 'Older Co',
       position: 'Dev',
@@ -221,12 +232,20 @@ describe('UserFilesController', () => {
       'application/pdf',
     );
 
-    const byApplied = (await (
+    const byAppliedDesc = (await (
       await t.call(alice, 'GET', '/applications/files?sort=appliedOn')
     ).json()) as UserFilesResponse;
-    expect(byApplied.items.map((f) => f.fileName)).toEqual([
+    expect(byAppliedDesc.items.map((f) => f.fileName)).toEqual([
       'first-uploaded.pdf',
       'second-uploaded.pdf',
+    ]);
+
+    const byAppliedAsc = (await (
+      await t.call(alice, 'GET', '/applications/files?sort=appliedOn&order=asc')
+    ).json()) as UserFilesResponse;
+    expect(byAppliedAsc.items.map((f) => f.fileName)).toEqual([
+      'second-uploaded.pdf',
+      'first-uploaded.pdf',
     ]);
   });
 });

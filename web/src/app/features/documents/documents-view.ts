@@ -2,8 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
-  HostListener,
   computed,
   effect,
   inject,
@@ -11,11 +9,13 @@ import {
   output,
   signal,
   untracked,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
+import { SortOrder } from '../applications/data/applications.types';
+import { FilterMenu } from '../../shared/ui/filter-menu';
+import { SortControl, SortOption } from '../../shared/ui/sort-control';
 import { DocumentsApi } from './data/documents.api';
 import { DocumentSortField, DocumentTypeFilter, UserDocument } from './data/documents.types';
 import { DocumentCard } from './ui/document-card';
@@ -23,12 +23,13 @@ import { DocumentCard } from './ui/document-card';
 type ViewState = 'loading' | 'ready' | 'error';
 
 const SEARCH_DEBOUNCE_MS = 250;
+const DOCUMENT_SORT_FIELDS: readonly DocumentSortField[] = ['uploadedAt', 'appliedOn'];
 
 // Standalone, self-contained documents grid view: fetches its own data and can move
 // to a dedicated route or sidebar without coupling to ApplicationsPage or ApplicationsStore.
 @Component({
   selector: 'app-documents-view',
-  imports: [TranslocoDirective, DocumentCard],
+  imports: [TranslocoDirective, DocumentCard, SortControl, FilterMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './documents-view.html',
 })
@@ -41,31 +42,21 @@ export class DocumentsView {
   readonly switchToList = output<void>();
 
   protected readonly skeletonCards = [1, 2, 3, 4, 5, 6, 7, 8];
-  protected readonly typeFilters: readonly DocumentTypeFilter[] = [
-    'all',
-    'pdf',
-    'image',
-    'document',
-  ];
+  protected readonly typeFilters: readonly DocumentTypeFilter[] = ['pdf', 'image', 'document'];
 
   protected readonly state = signal<ViewState>('loading');
   protected readonly items = signal<UserDocument[]>([]);
   protected readonly totalCount = signal(0);
   protected readonly searchInput = signal('');
   protected readonly appliedQuery = signal('');
-  protected readonly typeFilter = signal<DocumentTypeFilter>('all');
+  protected readonly selectedTypes = signal<DocumentTypeFilter[]>([]);
   protected readonly sortField = signal<DocumentSortField>('uploadedAt');
-  protected readonly filtersOpen = signal(false);
+  protected readonly sortOrder = signal<SortOrder>('desc');
 
-  private readonly filtersAnchor = viewChild<ElementRef<HTMLElement>>('filtersAnchor');
-
-  protected readonly activeFilterCount = computed(() => (this.typeFilter() === 'all' ? 0 : 1));
+  protected readonly activeFilterCount = computed(() => this.selectedTypes().length);
   protected readonly isEmpty = computed(() => this.state() === 'ready' && this.totalCount() === 0);
   protected readonly hasNoResults = computed(
     () => this.state() === 'ready' && this.totalCount() > 0 && this.items().length === 0,
-  );
-  protected readonly hasActiveFilters = computed(
-    () => this.appliedQuery().trim().length > 0 || this.typeFilter() !== 'all',
   );
 
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -80,14 +71,22 @@ export class DocumentsView {
     effect(() => {
       this.refreshTrigger();
       const q = this.appliedQuery();
-      const type = this.typeFilter();
+      const types = this.selectedTypes();
       const sort = this.sortField();
-      untracked(() => this.load(q, type, sort));
+      const order = this.sortOrder();
+      untracked(() => this.load(q, types, sort, order));
     });
   }
 
   reload(): void {
-    this.load(this.appliedQuery(), this.typeFilter(), this.sortField());
+    this.load(this.appliedQuery(), this.selectedTypes(), this.sortField(), this.sortOrder());
+  }
+
+  protected sortOptions(translate: (key: string) => string): SortOption[] {
+    return DOCUMENT_SORT_FIELDS.map((field) => ({
+      value: field,
+      label: translate(`documents.sort.${field}`),
+    }));
   }
 
   protected onSearchInput(value: string): void {
@@ -115,26 +114,14 @@ export class DocumentsView {
     }
   }
 
-  @HostListener('document:click', ['$event'])
-  protected onDocumentClick(event: MouseEvent): void {
-    if (!this.filtersOpen()) return;
-    const anchor = this.filtersAnchor()?.nativeElement;
-    if (anchor && !anchor.contains(event.target as Node)) {
-      this.filtersOpen.set(false);
-    }
+  protected toggleTypeFilter(type: DocumentTypeFilter): void {
+    this.selectedTypes.update((current) =>
+      current.includes(type) ? current.filter((item) => item !== type) : [...current, type],
+    );
   }
 
-  @HostListener('document:keydown.escape')
-  protected onDocumentEscape(): void {
-    if (this.filtersOpen()) this.filtersOpen.set(false);
-  }
-
-  protected toggleFilters(): void {
-    this.filtersOpen.update((open) => !open);
-  }
-
-  protected setTypeFilter(type: DocumentTypeFilter): void {
-    this.typeFilter.set(type);
+  protected clearTypeFilters(): void {
+    this.selectedTypes.set([]);
   }
 
   protected setSortField(value: string): void {
@@ -143,19 +130,29 @@ export class DocumentsView {
     }
   }
 
-  protected resetFilters(): void {
-    this.clearSearch();
-    this.typeFilter.set('all');
+  protected toggleSortOrder(): void {
+    this.sortOrder.update((order) => (order === 'desc' ? 'asc' : 'desc'));
   }
 
-  private load(q: string, type: DocumentTypeFilter, sort: DocumentSortField): void {
+  protected resetFilters(): void {
+    this.clearSearch();
+    this.clearTypeFilters();
+  }
+
+  private load(
+    q: string,
+    types: readonly DocumentTypeFilter[],
+    sort: DocumentSortField,
+    order: SortOrder,
+  ): void {
     this.activeRequest?.unsubscribe();
     this.state.set('loading');
     this.activeRequest = this.api
       .list({
         q: q.trim() || undefined,
-        type: type === 'all' ? undefined : type,
+        types,
         sort,
+        order,
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

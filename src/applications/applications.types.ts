@@ -114,8 +114,9 @@ export type UserApplicationFile = ApplicationFile & {
 
 export type UserFilesQuery = {
   q?: string;
-  type?: FileTypeFilter;
+  type?: FileTypeFilter[];
   sort: FileSortField;
+  order: SortOrder;
 };
 
 export type UserFilesResponse = {

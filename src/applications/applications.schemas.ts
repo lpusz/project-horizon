@@ -101,7 +101,8 @@ export type FileQuery = z.output<typeof fileQuerySchema>;
 
 export const listUserFilesQuerySchema = z.strictObject({
   q: z.string().trim().max(100).optional(),
-  type: z.enum(FILE_TYPE_FILTERS).optional(),
+  type: multiEnum(FILE_TYPE_FILTERS).optional(),
   sort: z.enum(FILE_SORT_FIELDS).default('uploadedAt'),
+  order: z.enum(['asc', 'desc']).default('desc'),
 });
 export type ListUserFilesQuery = z.output<typeof listUserFilesQuerySchema>;
