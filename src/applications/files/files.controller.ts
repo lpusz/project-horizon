@@ -26,8 +26,13 @@ import {
 import { FilesService, type UploadedFileData } from './files.service.js';
 import { MAX_FILE_BYTES, uploadPipe } from './upload.config.js';
 
-// Only verified PDFs may be served inline; all other types must force download.
-const INLINE_CONTENT_TYPES = new Set(['application/pdf']);
+// Only verified PDFs and safe raster images may be served inline; Office documents force download.
+const INLINE_CONTENT_TYPES = new Set([
+  'application/pdf',
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+]);
 
 @ApiTags('applications')
 @Controller('applications/:applicationId/files')

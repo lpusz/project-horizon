@@ -49,7 +49,8 @@
       "label": "Widoki",
       "statistics": "Statystyki",
       "list": "Lista",
-      "timeline": "Oś czasu"
+      "timeline": "Oś czasu",
+      "documents": "Dokumenty"
     },
     "toolbar": {
       "searchLabel": "Szukaj aplikacji",
@@ -395,6 +396,49 @@
     },
     "error": {
       "title": "Nie udało się pobrać osi czasu",
+      "description": "Sprawdź połączenie i spróbuj ponownie."
+    }
+  },
+  "documents": {
+    "title": "Dokumenty",
+    "subtitle": "Wszystkie załączniki przesłane do Twoich aplikacji rekrutacyjnych",
+    "loading": "Ładowanie dokumentów",
+    "refresh": "Odśwież dokumenty",
+    "searchLabel": "Szukaj dokumentów",
+    "searchPlaceholder": "Szukaj po nazwie pliku, firmie lub stanowisku...",
+    "clearSearch": "Wyczyść wyszukiwanie",
+    "typeFilterLabel": "Filtr typu pliku",
+    "types": {
+      "all": "Wszystkie",
+      "pdf": "PDF",
+      "image": "Obrazy",
+      "document": "DOCX / ODT"
+    },
+    "sortLabel": "Sortuj dokumenty",
+    "sort": {
+      "uploadedAt": "Data dodania (najnowsze)",
+      "appliedOn": "Data aplikacji (najnowsze)"
+    },
+    "card": {
+      "openInline": "Otwórz {{name}} w nowej karcie",
+      "download": "Pobierz {{name}} w nowej karcie",
+      "openApplication": "Otwórz aplikację",
+      "uploadedOn": "Dodano {{date}}",
+      "appliedOn": "Aplikacja {{date}}",
+      "previewAlt": "Podgląd dokumentu {{name}}"
+    },
+    "empty": {
+      "title": "Nie masz jeszcze żadnych dokumentów",
+      "description": "Dodaj CV, list motywacyjny lub inne załączniki na karcie aplikacji, aby przeglądać je w jednym miejscu.",
+      "listAction": "Przejdź do listy"
+    },
+    "noResults": {
+      "title": "Brak dokumentów spełniających kryteria",
+      "description": "Zmień frazę wyszukiwania lub wybrany filtr typu pliku.",
+      "reset": "Wyczyść filtry"
+    },
+    "error": {
+      "title": "Nie udało się pobrać dokumentów",
       "description": "Sprawdź połączenie i spróbuj ponownie."
     }
   }

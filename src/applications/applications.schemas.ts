@@ -4,6 +4,8 @@ import {
   APPLIED_PERIODS,
   EMPLOYMENT_TYPES,
   ENGAGEMENTS,
+  FILE_SORT_FIELDS,
+  FILE_TYPE_FILTERS,
   POSITION_CATEGORIES,
   SORT_FIELDS,
   WORK_MODES,
@@ -96,3 +98,10 @@ export const fileQuerySchema = z.strictObject({
   disposition: z.enum(['attachment', 'inline']).default('attachment'),
 });
 export type FileQuery = z.output<typeof fileQuerySchema>;
+
+export const listUserFilesQuerySchema = z.strictObject({
+  q: z.string().trim().max(100).optional(),
+  type: z.enum(FILE_TYPE_FILTERS).optional(),
+  sort: z.enum(FILE_SORT_FIELDS).default('uploadedAt'),
+});
+export type ListUserFilesQuery = z.output<typeof listUserFilesQuerySchema>;

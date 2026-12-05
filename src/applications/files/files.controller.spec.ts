@@ -2,17 +2,17 @@ import {
   startApplicationsApp,
   type ApplicationsTestApp,
 } from '../applications-test-app.testing.js';
+import {
+  docxFixture as docx,
+  jpegFixture as jpeg,
+  odtFixture as odt,
+  pdfFixture as pdf,
+  pngFixture as png,
+  webpFixture as webp,
+} from './file-fixtures.testing.js';
 import { MAX_FILE_BYTES } from './upload.config.js';
 
 type Json = Record<string, unknown> & { id: string };
-
-const pdf = Buffer.from(
-  '%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n',
-);
-const png = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==',
-  'base64',
-);
 
 describe('FilesController', () => {
   let t: ApplicationsTestApp;
@@ -118,19 +118,55 @@ describe('FilesController', () => {
     expect(Buffer.from(await preview.arrayBuffer()).equals(pdf)).toBe(true);
   });
 
-  it('forces attachment disposition for non-PDF files even when disposition=inline is requested', async () => {
-    const res = await upload(alice, png, 'scan.png', 'image/png');
-    const file = (await res.json()) as Json;
+  it.each([
+    ['PNG', png, 'scan.png', 'image/png'],
+    ['JPEG', jpeg, 'photo.jpg', 'image/jpeg'],
+    ['WebP', webp, 'shot.webp', 'image/webp'],
+  ])(
+    'serves %s inline when disposition=inline is requested',
+    async (_label, bytes, fileName, mime) => {
+      const res = await upload(alice, bytes, fileName, mime);
+      expect(res.status).toBe(201);
+      const file = (await res.json()) as Json;
 
-    const preview = await t.call(
-      alice,
-      'GET',
-      `${path}/files/${file.id}?disposition=inline`,
-    );
-    expect(preview.status).toBe(200);
-    expect(preview.headers.get('content-type')).toContain('image/png');
-    expect(preview.headers.get('content-disposition')).toMatch(/^attachment;/);
-  });
+      const preview = await t.call(
+        alice,
+        'GET',
+        `${path}/files/${file.id}?disposition=inline`,
+      );
+      expect(preview.status).toBe(200);
+      expect(preview.headers.get('content-type')).toContain(mime);
+      expect(preview.headers.get('content-disposition')).toMatch(/^inline;/);
+    },
+  );
+
+  it.each([
+    [
+      'DOCX',
+      docx,
+      'cv.docx',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ],
+    ['ODT', odt, 'cv.odt', 'application/vnd.oasis.opendocument.text'],
+  ])(
+    'forces attachment disposition for %s even when disposition=inline is requested',
+    async (_label, bytes, fileName, mime) => {
+      const res = await upload(alice, bytes, fileName, mime);
+      expect(res.status).toBe(201);
+      const file = (await res.json()) as Json;
+
+      const preview = await t.call(
+        alice,
+        'GET',
+        `${path}/files/${file.id}?disposition=inline`,
+      );
+      expect(preview.status).toBe(200);
+      expect(preview.headers.get('content-type')).toContain(mime);
+      expect(preview.headers.get('content-disposition')).toMatch(
+        /^attachment;/,
+      );
+    },
+  );
 
   it('answers 400 for an invalid disposition or unknown query parameter', async () => {
     const file = (await (await upload(alice, pdf)).json()) as Json;

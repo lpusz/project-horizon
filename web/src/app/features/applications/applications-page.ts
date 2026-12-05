@@ -16,11 +16,12 @@ import { ApplicationSummary } from './data/applications.types';
 import { ApplicationDrawer } from './drawer/application-drawer';
 import { ApplicationList } from './list/application-list';
 import { ListToolbar } from './list/list-toolbar';
+import { DocumentsView } from '../documents/documents-view';
 import { StatisticsView } from '../statistics/statistics-view';
 import { TimelineView } from '../timeline/timeline-view';
 
 type DeleteTarget = { id: string; company: string; position: string };
-type ActiveView = 'statistics' | 'list' | 'timeline';
+type ActiveView = 'statistics' | 'list' | 'timeline' | 'documents';
 
 // The shell of the home screen: top bar, view tabs, toolbar, the current view and the
 // dialogs. The list is only one view over ApplicationsStore, so a board can sit beside it.
@@ -33,6 +34,7 @@ type ActiveView = 'statistics' | 'list' | 'timeline';
     ApplicationList,
     StatisticsView,
     TimelineView,
+    DocumentsView,
     ApplicationDrawer,
     ConfirmDialog,
   ],

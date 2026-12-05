@@ -344,6 +344,56 @@
         ]
       }
     },
+    "/api/applications/files": {
+      "get": {
+        "operationId": "UserFilesController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pdf",
+                "image",
+                "document"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "uploadedAt",
+              "type": "string",
+              "enum": [
+                "uploadedAt",
+                "appliedOn"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "applications"
+        ]
+      }
+    },
     "/api/applications": {
       "get": {
         "operationId": "ApplicationsController_list",

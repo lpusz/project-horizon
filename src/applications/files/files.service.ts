@@ -2,7 +2,11 @@ import { randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { StorageDisk, StorageFileNotFoundError } from '@nestjs/storage';
-import type { ApplicationFile } from '../applications.types.js';
+import type {
+  ApplicationFile,
+  UserFilesQuery,
+  UserFilesResponse,
+} from '../applications.types.js';
 import { sanitizeFileName } from './file-name.js';
 import { FilesRepository } from './files.repository.js';
 import { ALLOWED_FILE_TYPES } from './upload.config.js';
@@ -33,6 +37,13 @@ export class FilesService {
     private readonly repository: FilesRepository,
     private readonly disk: StorageDisk,
   ) {}
+
+  listForUser(
+    userId: string,
+    query: UserFilesQuery,
+  ): Promise<UserFilesResponse> {
+    return this.repository.listForUser(userId, query);
+  }
 
   async upload(
     userId: string,

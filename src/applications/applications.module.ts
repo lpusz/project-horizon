@@ -8,6 +8,7 @@ import { ExportService } from './export/export.service.js';
 import { FilesController } from './files/files.controller.js';
 import { FilesRepository } from './files/files.repository.js';
 import { FilesService } from './files/files.service.js';
+import { UserFilesController } from './files/user-files.controller.js';
 import { HistoryController } from './history/history.controller.js';
 import { HistoryRepository } from './history/history.repository.js';
 import { HistoryService } from './history/history.service.js';
@@ -27,10 +28,11 @@ import { TimelineService } from './timeline/timeline.service.js';
 
 @Module({
   controllers: [
-    // Registered before ApplicationsController so /applications/stats and /applications/timeline
-    // match before /applications/:id.
+    // Registered before ApplicationsController so /applications/stats, /applications/timeline,
+    // and /applications/files match before /applications/:id.
     StatsController,
     TimelineController,
+    UserFilesController,
     ApplicationsController,
     ExportController,
     FilesController,
