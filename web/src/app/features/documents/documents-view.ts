@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  HostListener,
   computed,
   effect,
   inject,
@@ -9,6 +11,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -52,7 +55,11 @@ export class DocumentsView {
   protected readonly appliedQuery = signal('');
   protected readonly typeFilter = signal<DocumentTypeFilter>('all');
   protected readonly sortField = signal<DocumentSortField>('uploadedAt');
+  protected readonly filtersOpen = signal(false);
 
+  private readonly filtersAnchor = viewChild<ElementRef<HTMLElement>>('filtersAnchor');
+
+  protected readonly activeFilterCount = computed(() => (this.typeFilter() === 'all' ? 0 : 1));
   protected readonly isEmpty = computed(() => this.state() === 'ready' && this.totalCount() === 0);
   protected readonly hasNoResults = computed(
     () => this.state() === 'ready' && this.totalCount() > 0 && this.items().length === 0,
@@ -106,6 +113,24 @@ export class DocumentsView {
       event.preventDefault();
       this.clearSearch();
     }
+  }
+
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent): void {
+    if (!this.filtersOpen()) return;
+    const anchor = this.filtersAnchor()?.nativeElement;
+    if (anchor && !anchor.contains(event.target as Node)) {
+      this.filtersOpen.set(false);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onDocumentEscape(): void {
+    if (this.filtersOpen()) this.filtersOpen.set(false);
+  }
+
+  protected toggleFilters(): void {
+    this.filtersOpen.update((open) => !open);
   }
 
   protected setTypeFilter(type: DocumentTypeFilter): void {

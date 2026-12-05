@@ -13,7 +13,7 @@ import {
   untracked,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { formatDate, formatDateTime } from '../../applications/lib/dates';
+import { formatDateTime } from '../../applications/lib/dates';
 import { formatFileSize } from '../../applications/lib/format';
 import { DocumentsApi } from '../data/documents.api';
 import { UserDocument, classifyDocument } from '../data/documents.types';
@@ -36,7 +36,6 @@ export class DocumentCard {
   readonly document = input.required<UserDocument>();
   readonly openApplication = output<string>();
 
-  protected readonly formatDate = formatDate;
   protected readonly formatFileSize = formatFileSize;
 
   protected readonly presentation = computed(() => classifyDocument(this.document().contentType));

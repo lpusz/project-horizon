@@ -81,7 +81,7 @@ describe('DocumentsView', () => {
     }).compileComponents();
   });
 
-  it('renders all 6 MIME types with badges, metadata, and correct inline vs download links', async () => {
+  it('renders all 6 MIME types with badges, valid formatted date, and correct inline vs download links', async () => {
     api.list.mockReturnValue(of({ items: ALL_SIX_TYPES, totalCount: ALL_SIX_TYPES.length }));
     await render();
 
@@ -91,6 +91,10 @@ describe('DocumentsView', () => {
     for (const badge of ['PDF', 'PNG', 'JPG', 'WEBP', 'DOCX', 'ODT']) {
       expect(text()).toContain(badge);
     }
+
+    // Regression check for #45: date must be formatted as DD.MM.YYYY, never "undefined.undefined".
+    expect(text()).not.toContain('undefined');
+    expect(text()).toContain('15.02.2026');
 
     const links = cards.map((card) => card.querySelector('a') as HTMLAnchorElement);
     expect(links.every((a) => a.target === '_blank' && a.rel === 'noopener noreferrer')).toBe(true);
@@ -128,16 +132,23 @@ describe('DocumentsView', () => {
     expect(text()).toContain('CV-2026.pdf');
   });
 
-  it('filters by type, sorts, searches with debounce, and resets when no results match', async () => {
+  it('filters by type via the Filtry popover, sorts, searches with debounce, and resets when no results match', async () => {
     api.list.mockReturnValue(of({ items: [makeDoc()], totalCount: 2 }));
     await render();
 
+    // Open the Filtry popover (matching Lista)
+    const filtersButton = Array.from(host.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Filtry'),
+    ) as HTMLButtonElement;
+    filtersButton.click();
+    await fixture.whenStable();
+
     api.list.mockClear();
     api.list.mockReturnValue(of({ items: [], totalCount: 2 }));
-    const pdfButton = Array.from(host.querySelectorAll('button')).find(
-      (b) => b.textContent?.trim() === 'PDF',
-    ) as HTMLButtonElement;
-    pdfButton.click();
+    const pdfRadio = Array.from(
+      host.querySelectorAll('input[type="radio"]'),
+    )[1] as HTMLInputElement;
+    pdfRadio.dispatchEvent(new Event('change'));
     await fixture.whenStable();
     expect(api.list).toHaveBeenCalledWith({ q: undefined, type: 'pdf', sort: 'uploadedAt' });
     expect(text()).toContain('Brak dokumentów spełniających kryteria');
@@ -190,15 +201,17 @@ describe('DocumentsView', () => {
     expect(text()).toContain('Nie masz jeszcze żadnych dokumentów');
   });
 
-  it('emits openApplication when clicking the secondary card button', async () => {
+  it('emits openApplication when clicking the secondary card icon button', async () => {
     api.list.mockReturnValue(of({ items: [makeDoc({ applicationId: 'app-42' })], totalCount: 1 }));
     await render();
     const emitted: string[] = [];
     fixture.componentInstance.openApplication.subscribe((id) => emitted.push(id));
 
-    const openBtn = Array.from(host.querySelectorAll('button')).find(
-      (b) => b.textContent?.trim() === 'Otwórz aplikację',
+    const openBtn = host.querySelector(
+      'button[aria-label="Otwórz aplikację"]',
     ) as HTMLButtonElement;
+    expect(openBtn).toBeTruthy();
+    expect(openBtn.textContent?.trim()).toBe('');
     openBtn.click();
     expect(emitted).toEqual(['app-42']);
   });
