@@ -1,0 +1,172 @@
+<section class="pt-5" *transloco="let t">
+  <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-1 flex-wrap items-center gap-2">
+      <label class="input input-sm input-bordered flex w-full max-w-sm items-center gap-2">
+        <svg
+          class="text-base-content/50 size-4 shrink-0"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <circle cx="9" cy="9" r="5.5" />
+          <path d="M13.5 13.5L17 17" stroke-linecap="round" />
+        </svg>
+        <input
+          type="search"
+          class="w-full grow"
+          [value]="searchInput()"
+          [placeholder]="t('documents.searchPlaceholder')"
+          [attr.aria-label]="t('documents.searchLabel')"
+          (input)="onSearchInput($any($event.target).value)"
+          (keydown)="onSearchKeydown($event)"
+        />
+        @if (searchInput()) {
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs btn-circle"
+            [attr.aria-label]="t('documents.clearSearch')"
+            (click)="clearSearch()"
+          >
+            <svg
+              class="size-3.5"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+            </svg>
+          </button>
+        }
+      </label>
+
+      <button
+        type="button"
+        class="btn btn-outline btn-sm btn-square border-base-300"
+        [attr.aria-label]="t('documents.refresh')"
+        [title]="t('documents.refresh')"
+        [disabled]="state() === 'loading'"
+        (click)="reload()"
+      >
+        <svg
+          class="size-4"
+          [class.animate-spin]="state() === 'loading'"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M16.5 10a6.5 6.5 0 1 1-1.6-4.3" stroke-linecap="round" />
+          <path d="M16.5 3.8v3.1h-3.1" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div role="group" class="join" [attr.aria-label]="t('documents.typeFilterLabel')">
+        @for (filter of typeFilters; track filter) {
+          <button
+            type="button"
+            class="btn btn-sm join-item font-medium"
+            [class.btn-primary]="typeFilter() === filter"
+            [class.btn-outline]="typeFilter() !== filter"
+            [class.border-base-300]="typeFilter() !== filter"
+            [attr.aria-pressed]="typeFilter() === filter"
+            (click)="setTypeFilter(filter)"
+          >
+            {{ t('documents.types.' + filter) }}
+          </button>
+        }
+      </div>
+
+      <select
+        class="select select-sm select-bordered border-base-300 font-medium"
+        [attr.aria-label]="t('documents.sortLabel')"
+        [value]="sortField()"
+        (change)="setSortField($any($event.target).value)"
+      >
+        <option value="uploadedAt">{{ t('documents.sort.uploadedAt') }}</option>
+        <option value="appliedOn">{{ t('documents.sort.appliedOn') }}</option>
+      </select>
+    </div>
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <div
+        class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        aria-busy="true"
+      >
+        <span class="sr-only" role="status">{{ t('documents.loading') }}</span>
+        @for (card of skeletonCards; track card) {
+          <div class="card bg-base-100 border-base-300 overflow-hidden border">
+            <div class="skeleton aspect-[4/3] w-full rounded-none"></div>
+            <div class="space-y-2 p-3.5">
+              <div class="skeleton h-4 w-3/4"></div>
+              <div class="skeleton h-3 w-1/2"></div>
+              <div class="skeleton h-3 w-1/3"></div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center gap-3 py-16 text-center" role="alert">
+        <h2 class="text-lg font-semibold tracking-tight">{{ t('documents.error.title') }}</h2>
+        <p class="text-base-content/65 text-sm">{{ t('documents.error.description') }}</p>
+        <button
+          type="button"
+          class="btn btn-outline btn-sm border-base-300 font-medium"
+          (click)="reload()"
+        >
+          {{ t('common.retry') }}
+        </button>
+      </div>
+    }
+
+    @default {
+      @if (isEmpty()) {
+        <div class="flex flex-col items-center gap-3 py-16 text-center">
+          <h2 class="text-lg font-semibold tracking-tight">{{ t('documents.empty.title') }}</h2>
+          <p class="text-base-content/65 max-w-md text-sm">
+            {{ t('documents.empty.description') }}
+          </p>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm font-medium"
+            (click)="switchToList.emit()"
+          >
+            {{ t('documents.empty.listAction') }}
+          </button>
+        </div>
+      } @else if (hasNoResults()) {
+        <div class="flex flex-col items-center gap-3 py-16 text-center">
+          <h2 class="text-lg font-semibold tracking-tight">
+            {{ t('documents.noResults.title') }}
+          </h2>
+          <p class="text-base-content/65 max-w-md text-sm">
+            {{ t('documents.noResults.description') }}
+          </p>
+          <button
+            type="button"
+            class="btn btn-outline btn-sm border-base-300 font-medium"
+            (click)="resetFilters()"
+          >
+            {{ t('documents.noResults.reset') }}
+          </button>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          @for (doc of items(); track doc.id) {
+            <app-document-card [document]="doc" (openApplication)="openApplication.emit($event)" />
+          }
+        </div>
+      }
+    }
+  }
+</section>

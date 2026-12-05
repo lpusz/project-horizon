@@ -5,6 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Subject, of, throwError } from 'rxjs';
 import pl from '../../../../public/i18n/pl.json';
 import { AuthService } from '../../core/auth/auth.service';
+import { DocumentsApi } from '../documents/data/documents.api';
 import { StatisticsApi } from '../statistics/data/statistics.api';
 import { TimelineApi } from '../timeline/data/timeline.api';
 import { ApplicationDrawerStore } from './data/application-drawer.store';
@@ -49,6 +50,7 @@ describe('ApplicationsPage', () => {
   const api = { list: vi.fn(), remove: vi.fn(), get: vi.fn() };
   const statsApi = { get: vi.fn() };
   const timelineApi = { get: vi.fn() };
+  const documentsApi = { list: vi.fn(), fileUrl: vi.fn() };
   let fixture: ComponentFixture<ApplicationsPage>;
   let host: HTMLElement;
 
@@ -91,6 +93,13 @@ describe('ApplicationsPage', () => {
       }),
     );
     timelineApi.get.mockReset().mockReturnValue(of({ items: [], totalApplications: 0 }));
+    documentsApi.list.mockReset().mockReturnValue(of({ items: [], totalCount: 0 }));
+    documentsApi.fileUrl
+      .mockReset()
+      .mockImplementation(
+        (appId: string, fileId: string, inline: boolean) =>
+          `/api/applications/${appId}/files/${fileId}${inline ? '?disposition=inline' : ''}`,
+      );
     await TestBed.configureTestingModule({
       imports: [
         ApplicationsPage,
@@ -105,20 +114,23 @@ describe('ApplicationsPage', () => {
         { provide: ApplicationsApi, useValue: api },
         { provide: StatisticsApi, useValue: statsApi },
         { provide: TimelineApi, useValue: timelineApi },
+        { provide: DocumentsApi, useValue: documentsApi },
       ],
     }).compileComponents();
   });
 
-  it('shows tabs in order [Statystyki, Lista, Oś czasu] with Lista active by default, and switches views cleanly', async () => {
+  it('shows tabs in order [Statystyki, Lista, Oś czasu, Dokumenty] with Lista active by default, and switches views cleanly', async () => {
     await render();
     const tabs = Array.from(host.querySelectorAll('[role="tab"]')) as HTMLButtonElement[];
-    expect(tabs).toHaveLength(3);
+    expect(tabs).toHaveLength(4);
     expect(tabs[0]?.textContent).toContain('Statystyki');
     expect(tabs[0]?.getAttribute('aria-selected')).toBe('false');
     expect(tabs[1]?.textContent).toContain('Lista');
     expect(tabs[1]?.getAttribute('aria-selected')).toBe('true');
     expect(tabs[2]?.textContent).toContain('Oś czasu');
     expect(tabs[2]?.getAttribute('aria-selected')).toBe('false');
+    expect(tabs[3]?.textContent).toContain('Dokumenty');
+    expect(tabs[3]?.getAttribute('aria-selected')).toBe('false');
     expect(text()).toContain('Nie masz jeszcze żadnych aplikacji');
     expect(button('Dodaj pierwszą aplikację')).toBeTruthy();
 
@@ -136,6 +148,13 @@ describe('ApplicationsPage', () => {
     expect(tabs[2]?.getAttribute('aria-selected')).toBe('true');
     expect(timelineApi.get).toHaveBeenCalledOnce();
     expect(text()).toContain('Brak aplikacji na osi czasu');
+
+    // Switch to Dokumenty
+    tabs[3]?.click();
+    await fixture.whenStable();
+    expect(tabs[3]?.getAttribute('aria-selected')).toBe('true');
+    expect(documentsApi.list).toHaveBeenCalledOnce();
+    expect(text()).toContain('Nie masz jeszcze żadnych dokumentów');
 
     // Switch back to Lista
     tabs[1]?.click();

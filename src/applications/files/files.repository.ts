@@ -1,10 +1,45 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import type { Database } from '../../database/database.js';
 import { touchApplication } from '../applications.repository.js';
-import { applicationFiles as files } from '../applications.schema.js';
-import type { ApplicationFile } from '../applications.types.js';
+import {
+  applicationFiles as files,
+  applications,
+} from '../applications.schema.js';
+import type {
+  ApplicationFile,
+  FileTypeFilter,
+  UserApplicationFile,
+  UserFilesQuery,
+  UserFilesResponse,
+} from '../applications.types.js';
+
+// Hard cap aligned with ADR 0010.
+const USER_FILES_LIMIT = 500;
+
+const FILE_TYPE_MIMES: Record<FileTypeFilter, readonly string[]> = {
+  pdf: ['application/pdf'],
+  image: ['image/png', 'image/jpeg', 'image/webp'],
+  document: [
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.oasis.opendocument.text',
+  ],
+};
+
+// The phrase is always a bound parameter; escaping stops user % and _ from acting as wildcards.
+const escapeLike = (phrase: string): string =>
+  phrase.replace(/[\\%_]/g, '\\$&');
 
 type Row = typeof files.$inferSelect;
 
@@ -25,9 +60,92 @@ const toFile = (row: Row): ApplicationFile => ({
 const owned = (userId: string, applicationId: string) =>
   and(eq(files.userId, userId), eq(files.applicationId, applicationId));
 
+function buildUserFilesWhere(
+  userId: string,
+  query: UserFilesQuery,
+): SQL | undefined {
+  const phrase = query.q?.trim();
+  const pattern = phrase ? `%${escapeLike(phrase)}%` : undefined;
+  return and(
+    eq(files.userId, userId),
+    eq(applications.userId, userId),
+    query.type
+      ? inArray(files.contentType, [...FILE_TYPE_MIMES[query.type]])
+      : undefined,
+    pattern
+      ? or(
+          ilike(files.fileName, pattern),
+          ilike(applications.company, pattern),
+          ilike(applications.position, pattern),
+        )
+      : undefined,
+  );
+}
+
+const USER_FILE_COLUMNS = {
+  id: files.id,
+  fileName: files.fileName,
+  contentType: files.contentType,
+  sizeBytes: files.sizeBytes,
+  createdAt: files.createdAt,
+  applicationId: files.applicationId,
+  company: applications.company,
+  position: applications.position,
+  appliedOn: applications.appliedOn,
+  applicationStatus: applications.status,
+};
+
+const toUserFile = (row: {
+  id: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  createdAt: Date;
+  applicationId: string;
+  company: string;
+  position: string;
+  appliedOn: string;
+  applicationStatus: UserApplicationFile['applicationStatus'];
+}): UserApplicationFile => ({
+  ...row,
+  createdAt: row.createdAt.toISOString(),
+});
+
 @Injectable()
 export class FilesRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
+
+  async listForUser(
+    userId: string,
+    query: UserFilesQuery,
+  ): Promise<UserFilesResponse> {
+    const orderBy =
+      query.sort === 'appliedOn'
+        ? [desc(applications.appliedOn), desc(files.createdAt), desc(files.id)]
+        : [desc(files.createdAt), desc(files.id)];
+
+    const [[countRow], rows] = await Promise.all([
+      this.db
+        .select({ total: sql<number>`count(*)::int` })
+        .from(files)
+        .where(eq(files.userId, userId)),
+      this.db
+        .select(USER_FILE_COLUMNS)
+        .from(files)
+        .innerJoin(
+          applications,
+          and(
+            eq(applications.id, files.applicationId),
+            eq(applications.userId, userId),
+          ),
+        )
+        .where(buildUserFilesWhere(userId, query))
+        .orderBy(...orderBy)
+        .limit(USER_FILES_LIMIT),
+    ]);
+
+    return { items: rows.map(toUserFile), totalCount: countRow?.total ?? 0 };
+  }
 
   async listFor(
     userId: string,

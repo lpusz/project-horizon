@@ -27,6 +27,8 @@ export const APPLIED_PERIODS = [
   'older_than_14d',
   'older_than_30d',
 ] as const;
+export const FILE_TYPE_FILTERS = ['pdf', 'image', 'document'] as const;
+export const FILE_SORT_FIELDS = ['uploadedAt', 'appliedOn'] as const;
 
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 export type Engagement = (typeof ENGAGEMENTS)[number];
@@ -36,6 +38,8 @@ type WorkMode = (typeof WORK_MODES)[number];
 export type SortField = (typeof SORT_FIELDS)[number];
 type SortOrder = 'asc' | 'desc';
 export type AppliedPeriod = (typeof APPLIED_PERIODS)[number];
+export type FileTypeFilter = (typeof FILE_TYPE_FILTERS)[number];
+type FileSortField = (typeof FILE_SORT_FIELDS)[number];
 
 export type ApplicationSummary = {
   id: string;
@@ -98,6 +102,25 @@ export type ApplicationFile = {
   contentType: string;
   sizeBytes: number;
   createdAt: string;
+};
+
+export type UserApplicationFile = ApplicationFile & {
+  applicationId: string;
+  company: string;
+  position: string;
+  appliedOn: string;
+  applicationStatus: ApplicationStatus;
+};
+
+export type UserFilesQuery = {
+  q?: string;
+  type?: FileTypeFilter;
+  sort: FileSortField;
+};
+
+export type UserFilesResponse = {
+  items: UserApplicationFile[];
+  totalCount: number;
 };
 
 export type ApplicationDetails = ApplicationRecord & {
