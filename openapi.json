@@ -245,6 +245,51 @@
         ]
       }
     },
+    "/api/applications/digest": {
+      "get": {
+        "operationId": "DigestController_get",
+        "parameters": [
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 7,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90
+            }
+          },
+          {
+            "name": "staleAfterDays",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 30,
+              "type": "integer",
+              "minimum": 7,
+              "maximum": 180
+            }
+          },
+          {
+            "name": "includeJobDescriptions",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "applications"
+        ]
+      }
+    },
     "/api/applications/stats": {
       "get": {
         "operationId": "StatsController_get",

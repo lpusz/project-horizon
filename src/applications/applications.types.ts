@@ -32,9 +32,9 @@ export const FILE_SORT_FIELDS = ['uploadedAt', 'appliedOn'] as const;
 
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 export type Engagement = (typeof ENGAGEMENTS)[number];
-type PositionCategory = (typeof POSITION_CATEGORIES)[number];
-type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
-type WorkMode = (typeof WORK_MODES)[number];
+export type PositionCategory = (typeof POSITION_CATEGORIES)[number];
+export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
+export type WorkMode = (typeof WORK_MODES)[number];
 export type SortField = (typeof SORT_FIELDS)[number];
 type SortOrder = 'asc' | 'desc';
 export type AppliedPeriod = (typeof APPLIED_PERIODS)[number];
