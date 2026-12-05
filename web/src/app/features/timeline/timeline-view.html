@@ -16,7 +16,7 @@
         @for (option of zoomOptions; track option) {
           <button
             type="button"
-            class="btn btn-xs join-item font-medium"
+            class="btn btn-sm join-item font-medium"
             [class.btn-primary]="zoom() === option"
             [class.btn-outline]="zoom() !== option"
             [class.border-base-300]="zoom() !== option"
@@ -30,17 +30,17 @@
 
       <button
         type="button"
-        class="btn btn-outline btn-xs border-base-300 hidden font-medium md:inline-flex"
+        class="btn btn-outline btn-sm border-base-300 hidden font-medium md:inline-flex"
         (click)="scrollToToday()"
       >
         <span class="bg-accent inline-block size-1.5 rounded-full" aria-hidden="true"></span>
         {{ t('timeline.today') }}
       </button>
 
-      <label class="label cursor-pointer gap-2 py-0 text-xs">
+      <label class="label cursor-pointer gap-2 py-0 text-sm">
         <input
           type="checkbox"
-          class="toggle toggle-xs"
+          class="toggle toggle-sm"
           [checked]="includeFinished()"
           (change)="toggleFinished()"
         />
@@ -49,11 +49,27 @@
 
       <button
         type="button"
-        class="btn btn-ghost btn-xs font-medium"
+        class="btn btn-sm btn-ghost btn-square shrink-0"
+        [attr.aria-label]="t('timeline.refresh')"
+        [title]="t('timeline.refresh')"
         [disabled]="state() === 'loading'"
         (click)="reload()"
       >
-        {{ t('timeline.refresh') }}
+        <svg
+          class="size-4"
+          [class.animate-spin]="state() === 'loading'"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path
+            d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
       </button>
     </div>
   </div>
@@ -68,7 +84,7 @@
       >
         <button
           type="button"
-          class="btn btn-xs gap-1.5 font-medium"
+          class="btn btn-sm gap-1.5 font-medium"
           [class.btn-primary]="preset() === 'all_active'"
           [class.btn-outline]="preset() !== 'all_active'"
           [class.border-base-300]="preset() !== 'all_active'"
@@ -81,7 +97,7 @@
 
         <button
           type="button"
-          class="btn btn-xs gap-1.5 font-medium"
+          class="btn btn-sm gap-1.5 font-medium"
           [class.btn-warning]="preset() === 'follow_up'"
           [class.btn-outline]="preset() !== 'follow_up'"
           [class.border-base-300]="preset() !== 'follow_up'"
@@ -94,7 +110,7 @@
 
         <button
           type="button"
-          class="btn btn-xs gap-1.5 font-medium"
+          class="btn btn-sm gap-1.5 font-medium"
           [class.btn-neutral]="preset() === 'stale'"
           [class.btn-outline]="preset() !== 'stale'"
           [class.border-base-300]="preset() !== 'stale'"
@@ -107,7 +123,7 @@
 
         <button
           type="button"
-          class="btn btn-xs gap-1.5 font-medium"
+          class="btn btn-sm gap-1.5 font-medium"
           [class.btn-success]="preset() === 'in_progress'"
           [class.btn-outline]="preset() !== 'in_progress'"
           [class.border-base-300]="preset() !== 'in_progress'"
@@ -122,7 +138,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <input
           type="search"
-          class="input input-xs border-base-300 w-44"
+          class="input input-sm border-base-300 w-52"
           [value]="searchQuery()"
           [placeholder]="t('timeline.searchPlaceholder')"
           [attr.aria-label]="t('timeline.searchPlaceholder')"
@@ -130,7 +146,7 @@
         />
 
         <select
-          class="select select-xs border-base-300"
+          class="select select-sm"
           [value]="engagement()"
           [attr.aria-label]="t('timeline.engagementFilter')"
           (change)="setEngagement($any($event.target).value)"
@@ -142,7 +158,7 @@
         </select>
 
         <select
-          class="select select-xs border-base-300"
+          class="select select-sm"
           [value]="sortMode()"
           [attr.aria-label]="t('timeline.sort.label')"
           (change)="setSortMode($any($event.target).value)"
@@ -243,10 +259,7 @@
       } @else {
         <!-- Mobile (<768px): dedicated adaptive card layout -->
         <div class="md:hidden">
-          <app-timeline-mobile-cards
-            [rows]="rows()"
-            (opened)="openApplication.emit($event)"
-          />
+          <app-timeline-mobile-cards [rows]="rows()" (opened)="openApplication.emit($event)" />
         </div>
 
         <!-- Tablet & Desktop (>=768px): split sticky roadmap grid -->
@@ -266,10 +279,7 @@
                   {{ t('timeline.columns.application') }}
                 </div>
 
-                <div
-                  class="relative shrink-0 select-none"
-                  [style.width.px]="axis().totalWidthPx"
-                >
+                <div class="relative shrink-0 select-none" [style.width.px]="axis().totalWidthPx">
                   @if (axis().groups.length > 0) {
                     <div class="border-base-300/70 relative h-6 border-b">
                       @for (group of axis().groups; track group.key) {
@@ -297,7 +307,9 @@
                       >
                         <span>{{ tick.label }}</span>
                         @if (tick.subLabel) {
-                          <span class="text-[9px] leading-none opacity-70">{{ tick.subLabel }}</span>
+                          <span class="text-[9px] leading-none opacity-70">{{
+                            tick.subLabel
+                          }}</span>
                         }
                       </div>
                     }
@@ -345,10 +357,7 @@
                     </button>
 
                     <!-- Right Timeline Track -->
-                    <div
-                      class="relative h-14 shrink-0"
-                      [style.width.px]="axis().totalWidthPx"
-                    >
+                    <div class="relative h-14 shrink-0" [style.width.px]="axis().totalWidthPx">
                       <!-- Weekend shading in Day zoom -->
                       @if (zoom() === 'day') {
                         @for (tick of axis().ticks; track tick.key) {
@@ -393,7 +402,9 @@
                           <span
                             class="bg-warning pointer-events-none absolute -top-0.5 -bottom-0.5 w-0.5"
                             [style.left.px]="row.followUpMarkerPx - row.barLeftPx"
-                            [attr.title]="t('timeline.markers.day14', { date: formatDate(row.followUpIso) })"
+                            [attr.title]="
+                              t('timeline.markers.day14', { date: formatDate(row.followUpIso) })
+                            "
                           ></span>
                         }
 
@@ -401,7 +412,9 @@
                           <span
                             class="bg-base-content/60 pointer-events-none absolute -top-0.5 -bottom-0.5 w-0.5"
                             [style.left.px]="row.expiryMarkerPx - row.barLeftPx"
-                            [attr.title]="t('timeline.markers.day30', { date: formatDate(row.expiryIso) })"
+                            [attr.title]="
+                              t('timeline.markers.day30', { date: formatDate(row.expiryIso) })
+                            "
                           ></span>
                         }
 
@@ -424,7 +437,9 @@
                           [class.bg-primary]="!group.isFuture"
                           [class.text-primary-content]="!group.isFuture"
                           [style.left.px]="group.leftPx"
-                          [attr.aria-label]="formatDate(group.dateIso) + ': ' + group.entries[0]?.content"
+                          [attr.aria-label]="
+                            formatDate(group.dateIso) + ': ' + group.entries[0]?.content
+                          "
                           (click)="openApplication.emit(row.app.id)"
                           (mouseenter)="inspectMilestone(row, group)"
                           (focus)="inspectMilestone(row, group)"
@@ -463,7 +478,12 @@
                 <app-status-badge [status]="detail.app.status" />
                 <app-engagement-badge [engagement]="detail.app.engagement" />
                 <span class="text-base-content/70 tabular-nums">
-                  {{ t('timeline.tooltip.appliedOn', { date: formatDate(detail.app.appliedOn), days: detail.elapsedDays }) }}
+                  {{
+                    t('timeline.tooltip.appliedOn', {
+                      date: formatDate(detail.app.appliedOn),
+                      days: detail.elapsedDays,
+                    })
+                  }}
                 </span>
                 @if (detail.app.status === 'no_response') {
                   <span class="text-base-content/70 tabular-nums">
@@ -488,19 +508,27 @@
           [attr.aria-label]="t('timeline.legend.label')"
         >
           <span class="inline-flex items-center gap-1.5">
-            <span class="bg-warning/25 border-warning/50 inline-block h-2.5 w-4 rounded-xs border"></span>
+            <span
+              class="bg-warning/25 border-warning/50 inline-block h-2.5 w-4 rounded-xs border"
+            ></span>
             {{ t('timeline.legend.waiting') }}
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="bg-warning/65 border-warning inline-block h-2.5 w-4 rounded-xs border"></span>
+            <span
+              class="bg-warning/65 border-warning inline-block h-2.5 w-4 rounded-xs border"
+            ></span>
             {{ t('timeline.legend.followUp') }}
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="timeline-stale-hatch border-base-300 inline-block h-2.5 w-4 rounded-xs border"></span>
+            <span
+              class="timeline-stale-hatch border-base-300 inline-block h-2.5 w-4 rounded-xs border"
+            ></span>
             {{ t('timeline.legend.stale') }}
           </span>
           <span class="inline-flex items-center gap-1.5">
-            <span class="bg-success/75 border-success inline-block h-2.5 w-4 rounded-xs border"></span>
+            <span
+              class="bg-success/75 border-success inline-block h-2.5 w-4 rounded-xs border"
+            ></span>
             {{ t('applications.status.in_progress') }}
           </span>
           <span class="inline-flex items-center gap-1.5">

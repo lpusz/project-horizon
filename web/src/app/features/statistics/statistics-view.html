@@ -79,10 +79,27 @@
               </div>
               <button
                 type="button"
-                class="btn btn-ghost btn-xs text-base-content/70 font-medium"
+                class="btn btn-sm btn-ghost btn-square shrink-0"
+                [attr.aria-label]="t('statistics.refresh')"
+                [title]="t('statistics.refresh')"
+                [disabled]="state() === 'loading'"
                 (click)="reload()"
               >
-                {{ t('statistics.refresh') }}
+                <svg
+                  class="size-4"
+                  [class.animate-spin]="state() === 'loading'"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
               </button>
             </header>
 
@@ -188,7 +205,9 @@
                           {{ data.currentState.byPositionCategory.manager.count }}
                         </span>
                         <span class="text-base-content/55 w-12 text-right text-xs">
-                          {{ formatPercent(data.currentState.byPositionCategory.manager.percentage) }}
+                          {{
+                            formatPercent(data.currentState.byPositionCategory.manager.percentage)
+                          }}
                         </span>
                       </div>
                     </div>
@@ -208,7 +227,9 @@
                           {{ data.currentState.byPositionCategory.employee.count }}
                         </span>
                         <span class="text-base-content/55 w-12 text-right text-xs">
-                          {{ formatPercent(data.currentState.byPositionCategory.employee.percentage) }}
+                          {{
+                            formatPercent(data.currentState.byPositionCategory.employee.percentage)
+                          }}
                         </span>
                       </div>
                     </div>

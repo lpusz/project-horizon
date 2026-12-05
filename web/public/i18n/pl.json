@@ -407,7 +407,11 @@
     "searchLabel": "Szukaj dokumentów",
     "searchPlaceholder": "Szukaj po nazwie pliku, firmie lub stanowisku...",
     "clearSearch": "Wyczyść wyszukiwanie",
-    "typeFilterLabel": "Filtr typu pliku",
+    "filters": "Filtry",
+    "filtersPanelLabel": "Filtry listy dokumentów",
+    "typeFilterLabel": "Typ pliku",
+    "clearFilters": "Wyczyść filtry",
+    "removeChip": "Usuń filtr",
     "types": {
       "all": "Wszystkie",
       "pdf": "PDF",

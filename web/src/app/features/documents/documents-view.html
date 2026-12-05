@@ -1,9 +1,9 @@
-<section class="pt-5" *transloco="let t">
-  <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-    <div class="flex flex-1 flex-wrap items-center gap-2">
-      <label class="input input-sm input-bordered flex w-full max-w-sm items-center gap-2">
+<section *transloco="let t">
+  <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+    <div class="flex w-full max-w-sm items-center gap-2">
+      <label class="input min-w-0 flex-1">
         <svg
-          class="text-base-content/50 size-4 shrink-0"
+          class="text-base-content/45 size-4"
           viewBox="0 0 20 20"
           fill="none"
           stroke="currentColor"
@@ -11,11 +11,10 @@
           aria-hidden="true"
         >
           <circle cx="9" cy="9" r="5.5" />
-          <path d="M13.5 13.5L17 17" stroke-linecap="round" />
+          <path d="M13.5 13.5 17 17" stroke-linecap="round" />
         </svg>
         <input
           type="search"
-          class="w-full grow"
           [value]="searchInput()"
           [placeholder]="t('documents.searchPlaceholder')"
           [attr.aria-label]="t('documents.searchLabel')"
@@ -25,7 +24,7 @@
         @if (searchInput()) {
           <button
             type="button"
-            class="btn btn-ghost btn-xs btn-circle"
+            class="btn btn-ghost btn-xs btn-square"
             [attr.aria-label]="t('documents.clearSearch')"
             (click)="clearSearch()"
           >
@@ -37,7 +36,7 @@
               stroke-width="2"
               aria-hidden="true"
             >
-              <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
+              <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round" />
             </svg>
           </button>
         }
@@ -45,7 +44,7 @@
 
       <button
         type="button"
-        class="btn btn-outline btn-sm btn-square border-base-300"
+        class="btn btn-sm btn-ghost btn-square shrink-0"
         [attr.aria-label]="t('documents.refresh')"
         [title]="t('documents.refresh')"
         [disabled]="state() === 'loading'"
@@ -60,31 +59,18 @@
           stroke-width="1.8"
           aria-hidden="true"
         >
-          <path d="M16.5 10a6.5 6.5 0 1 1-1.6-4.3" stroke-linecap="round" />
-          <path d="M16.5 3.8v3.1h-3.1" stroke-linecap="round" stroke-linejoin="round" />
+          <path
+            d="M16 10a6 6 0 1 1-1.76-4.24M16 4v4h-4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
         </svg>
       </button>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <div role="group" class="join" [attr.aria-label]="t('documents.typeFilterLabel')">
-        @for (filter of typeFilters; track filter) {
-          <button
-            type="button"
-            class="btn btn-sm join-item font-medium"
-            [class.btn-primary]="typeFilter() === filter"
-            [class.btn-outline]="typeFilter() !== filter"
-            [class.border-base-300]="typeFilter() !== filter"
-            [attr.aria-pressed]="typeFilter() === filter"
-            (click)="setTypeFilter(filter)"
-          >
-            {{ t('documents.types.' + filter) }}
-          </button>
-        }
-      </div>
-
+    <div class="flex items-center gap-2">
       <select
-        class="select select-sm select-bordered border-base-300 font-medium"
+        class="select select-sm"
         [attr.aria-label]="t('documents.sortLabel')"
         [value]="sortField()"
         (change)="setSortField($any($event.target).value)"
@@ -92,8 +78,103 @@
         <option value="uploadedAt">{{ t('documents.sort.uploadedAt') }}</option>
         <option value="appliedOn">{{ t('documents.sort.appliedOn') }}</option>
       </select>
+
+      <div class="relative" #filtersAnchor>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline border-base-300 gap-1.5 font-medium"
+          [class.bg-primary/5]="activeFilterCount() > 0"
+          [class.border-primary/40]="activeFilterCount() > 0"
+          [attr.aria-expanded]="filtersOpen()"
+          aria-haspopup="true"
+          (click)="toggleFilters()"
+        >
+          <svg
+            class="size-4"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M3 5h14M6 10h8M8.5 15h3" stroke-linecap="round" />
+          </svg>
+          <span>{{ t('documents.filters') }}</span>
+          @if (activeFilterCount() > 0) {
+            <span class="badge badge-primary badge-xs font-mono tabular-nums">
+              {{ activeFilterCount() }}
+            </span>
+          }
+        </button>
+
+        @if (filtersOpen()) {
+          <div
+            role="region"
+            [attr.aria-label]="t('documents.filtersPanelLabel')"
+            class="bg-base-100 border-base-300 rounded-box absolute right-0 z-30 mt-2 w-64 border p-4 shadow-sm"
+          >
+            <div class="flex flex-col gap-4">
+              <div>
+                <p class="text-base-content/70 mb-2 text-xs font-semibold tracking-wide uppercase">
+                  {{ t('documents.typeFilterLabel') }}
+                </p>
+                <div class="flex flex-col gap-1.5">
+                  @for (filter of typeFilters; track filter) {
+                    <label class="flex cursor-pointer items-center gap-2 text-sm">
+                      <input
+                        type="radio"
+                        name="documentType"
+                        class="radio radio-xs"
+                        [checked]="typeFilter() === filter"
+                        (change)="setTypeFilter(filter)"
+                      />
+                      <span>{{ t('documents.types.' + filter) }}</span>
+                    </label>
+                  }
+                </div>
+              </div>
+
+              <div class="border-base-300 flex justify-end border-t pt-3">
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-xs font-medium"
+                  [disabled]="activeFilterCount() === 0"
+                  (click)="setTypeFilter('all')"
+                >
+                  {{ t('documents.clearFilters') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
     </div>
   </div>
+
+  @if (activeFilterCount() > 0) {
+    <div class="flex flex-wrap items-center gap-2 pb-3">
+      <span class="badge badge-outline border-base-300 gap-1.5 py-2.5 text-xs">
+        <span>
+          {{ t('documents.typeFilterLabel') }}: {{ t('documents.types.' + typeFilter()) }}
+        </span>
+        <button
+          type="button"
+          class="hover:text-error cursor-pointer leading-none font-bold"
+          [attr.aria-label]="t('documents.removeChip')"
+          (click)="setTypeFilter('all')"
+        >
+          ×
+        </button>
+      </span>
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs text-base-content/70 font-medium"
+        (click)="setTypeFilter('all')"
+      >
+        {{ t('documents.clearFilters') }}
+      </button>
+    </div>
+  }
 
   @switch (state()) {
     @case ('loading') {
