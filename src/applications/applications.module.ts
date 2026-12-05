@@ -2,6 +2,9 @@ import { Module } from '@nestjs/common';
 import { ApplicationsController } from './applications.controller.js';
 import { ApplicationsRepository } from './applications.repository.js';
 import { ApplicationsService } from './applications.service.js';
+import { DigestController } from './digest/digest.controller.js';
+import { DigestRepository } from './digest/digest.repository.js';
+import { DigestService } from './digest/digest.service.js';
 import { ExportController } from './export/export.controller.js';
 import { ExportRepository } from './export/export.repository.js';
 import { ExportService } from './export/export.service.js';
@@ -28,8 +31,9 @@ import { TimelineService } from './timeline/timeline.service.js';
 
 @Module({
   controllers: [
-    // Registered before ApplicationsController so /applications/stats, /applications/timeline,
-    // and /applications/files match before /applications/:id.
+    // Registered before ApplicationsController so /applications/digest, /applications/stats,
+    // /applications/timeline, and /applications/files match before /applications/:id.
+    DigestController,
     StatsController,
     TimelineController,
     UserFilesController,
@@ -54,6 +58,8 @@ import { TimelineService } from './timeline/timeline.service.js';
     StatsService,
     TimelineRepository,
     TimelineService,
+    DigestRepository,
+    DigestService,
     ApplicationsTools,
     HistoryTools,
     LinksTools,
